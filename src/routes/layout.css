@@ -1,8 +1,12 @@
 @import 'tailwindcss';
-@import '@fontsource/bagel-fat-one/400.css';
-@import '@fontsource/lilita-one/400.css';
-@import '@fontsource/syne/800.css';
-@import '@fontsource/dela-gothic-one/400.css';
+@import '@fontsource/bagel-fat-one/latin-400.css';
+@import '@fontsource/bagel-fat-one/latin-ext-400.css';
+@import '@fontsource/lilita-one/latin-400.css';
+@import '@fontsource/lilita-one/latin-ext-400.css';
+@import '@fontsource/syne/latin-800.css';
+@import '@fontsource/syne/latin-ext-800.css';
+@import '@fontsource/dela-gothic-one/latin-400.css';
+@import '@fontsource/dela-gothic-one/latin-ext-400.css';
 @import '@fontsource-variable/onest';
 
 @theme {
