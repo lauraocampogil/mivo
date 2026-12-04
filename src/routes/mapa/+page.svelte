@@ -29,7 +29,7 @@
 	<div class="flex flex-col items-center gap-6 text-center md:flex-row md:text-left">
 		<Mivo mood={empty ? 'pensativo' : 'contento'} size={170} />
 		<div class="flex flex-col gap-2">
-			<h1 class="text-sunset text-5xl font-extrabold tracking-tight md:text-6xl">{m.map_title()}</h1>
+			<h1 class="text-4xl font-bold md:text-5xl">{m.map_title()}</h1>
 			<p class="text-lg text-muted">{empty ? m.map_empty() : m.map_sub()}</p>
 		</div>
 	</div>
@@ -38,22 +38,22 @@
 		<a href={href('/descubrir')} class="btn-primary self-center rounded-full px-7 py-4 text-lg font-bold md:self-start">{m.home_cta()}</a>
 	{:else}
 		<div class="grid gap-5 md:grid-cols-2">
-			<div class="card flex flex-col gap-5 rounded-[28px] p-7">
-				<h2 class="text-xs font-bold uppercase tracking-widest text-sun">{m.map_traits()}</h2>
+			<div class="card flex flex-col gap-5 rounded-3xl p-7">
+				<h2 class="text-lg font-bold">{m.map_traits()}</h2>
 				{#each traits as t (t.key)}
 					<div class="flex flex-col gap-1.5">
 						<div class="flex justify-between text-base font-bold">
 							<span>{t.label()}</span><span>{scores[t.key]}%</span>
 						</div>
 						<div class="h-3 overflow-hidden rounded-full bg-paper">
-							<div class="h-full rounded-full" style="width: {scores[t.key]}%; background: linear-gradient(90deg, #ff2d95, #ff7a3d, #ffad0a);"></div>
+							<div class="h-full rounded-full bg-sun" style="width: {scores[t.key]}%"></div>
 						</div>
 					</div>
 				{/each}
 			</div>
 
-			<div class="card flex flex-col gap-4 rounded-[28px] p-7">
-				<h2 class="text-xs font-bold uppercase tracking-widest text-sun">{m.map_liked()}</h2>
+			<div class="card flex flex-col gap-4 rounded-3xl p-7">
+				<h2 class="text-lg font-bold">{m.map_liked()}</h2>
 				{#if liked.length}
 					<ul class="flex flex-col gap-2">
 						{#each liked as p (p.id)}
@@ -75,13 +75,13 @@
 			</div>
 
 			{#if simsDone.length}
-				<div class="card flex flex-col gap-4 rounded-[28px] p-7 md:col-span-2">
-					<h2 class="text-xs font-bold uppercase tracking-widest text-sun">{m.map_sims()}</h2>
+				<div class="card flex flex-col gap-4 rounded-3xl p-7 md:col-span-2">
+					<h2 class="text-lg font-bold">{m.map_sims()}</h2>
 					{#each simsDone as [simId, ratings] (simId)}
 						{@const sim = getSimulation(simId)}
 						{#if sim}
 							<div class="flex flex-col gap-3">
-								<h3 class="text-xl font-bold">{getProfession(sim.professionId)?.text[locale].name}</h3>
+								<h3 class="text-xl font-semibold">{getProfession(sim.professionId)?.text[locale].name}</h3>
 								<div class="grid gap-2 sm:grid-cols-3">
 									{#each sim.parts as part (part.id)}
 										<div class="rounded-2xl bg-paper px-4 py-3">

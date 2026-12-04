@@ -1,6 +1,10 @@
 import { paraglideVitePlugin } from '@inlang/paraglide-js';
 import tailwindcss from '@tailwindcss/vite';
-import adapter from '@sveltejs/adapter-vercel';
+import vercel from '@sveltejs/adapter-vercel';
+import staticAdapter from '@sveltejs/adapter-static';
+
+// DEMO=1 builds a static copy (no server) for quick previews.
+const demo = process.env.DEMO === '1';
 import { withPwa } from '@vite-pwa/sveltekit';
 import { defineConfig } from 'vite';
 
@@ -22,9 +26,12 @@ export default defineConfig({
 					runes: ({ filename }) =>
 						filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 				},
-				adapter: adapter()
+				adapter: demo ? staticAdapter() : vercel(),
+				router: { type: demo ? 'hash' : 'pathname' },
+				appDir: demo ? 'app' : '_app'
 			},
 			{
+			disable: demo,
 			registerType: 'autoUpdate',
 			generateSW: {
 				globStrict: false

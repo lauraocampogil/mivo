@@ -92,7 +92,7 @@
 		<p class="text-sm font-semibold text-muted">{m.deck_counter({ done: done + 1, total: professions.length })}</p>
 
 		<article
-			class="card relative flex min-h-[460px] touch-pan-y select-none flex-col gap-5 rounded-[32px] p-7 md:p-9"
+			class="card relative flex min-h-[460px] touch-pan-y select-none flex-col gap-5 rounded-3xl p-7 md:p-9"
 			style="transform: {cardTransform}; transition: {dragging ? 'none' : 'transform 220ms ease'};"
 			onpointerdown={onDown}
 			onpointermove={onMove}
@@ -101,31 +101,31 @@
 		>
 			<div class="flex flex-wrap gap-2">
 				{#each current.traits as trait (trait)}
-					<span class="chip rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wide">{traitLabel[trait]()}</span>
+					<span class="tag rounded-full px-3 py-1 text-sm font-medium">{traitLabel[trait]()}</span>
 				{/each}
 			</div>
 
-			<h2 class="text-4xl font-extrabold leading-tight tracking-tight">{t.name}</h2>
+			<h2 class="text-3xl font-bold leading-tight md:text-4xl">{t.name}</h2>
 			<p class="text-xl leading-snug text-muted">{t.tagline}</p>
 
 			<div class="flex flex-col gap-2">
-				<h3 class="text-xs font-bold uppercase tracking-widest text-sun">{m.deck_day()}</h3>
+				<h3 class="font-semibold">{m.deck_day()}</h3>
 				<ul class="flex flex-col gap-1.5">
 					{#each t.day as line (line)}
-						<li class="flex gap-2 text-base leading-snug"><span aria-hidden="true" class="text-sun">•</span>{line}</li>
+						<li class="flex gap-2 text-base leading-snug"><span aria-hidden="true" class="text-muted">–</span>{line}</li>
 					{/each}
 				</ul>
 			</div>
 
 			<div class="mt-auto flex flex-col gap-1">
-				<h3 class="text-xs font-bold uppercase tracking-widest text-sun">{m.deck_studies()}</h3>
+				<h3 class="font-semibold">{m.deck_studies()}</h3>
 				<p class="text-base leading-snug">{t.studies}</p>
 			</div>
 
 			{#if sim}
 				<a href={href(`/simulacion/${sim.id}`)} class="btn-primary self-start rounded-full px-5 py-3 text-sm font-bold">{m.try_sim()} →</a>
 			{:else if current.simulation}
-				<span class="self-start rounded-full border border-line px-4 py-2 text-xs font-bold uppercase tracking-wide text-muted">{m.sim_soon()}</span>
+				<span class="tag self-start rounded-full px-4 py-2 text-sm text-muted">{m.sim_soon()}</span>
 			{/if}
 		</article>
 
@@ -138,8 +138,8 @@
 			</button>
 		</div>
 	{:else}
-		<div class="card flex flex-1 flex-col items-center justify-center gap-4 rounded-[32px] p-10 text-center">
-			<h2 class="text-3xl font-extrabold tracking-tight">{m.deck_done_title()}</h2>
+		<div class="card flex flex-1 flex-col items-center justify-center gap-4 rounded-3xl p-10 text-center">
+			<h2 class="text-3xl font-bold">{m.deck_done_title()}</h2>
 			<p class="text-lg text-muted">{m.deck_done_sub()}</p>
 			<a href={href('/mapa')} class="btn-primary rounded-full px-7 py-4 text-lg font-bold">{m.deck_done_cta()}</a>
 			<button type="button" onclick={() => progress.resetDeck()} class="text-sm font-semibold text-muted underline">

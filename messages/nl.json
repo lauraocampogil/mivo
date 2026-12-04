@@ -37,13 +37,6 @@
 	"lang_label": "Taal",
 	"nav_home": "Home",
 	"hero_title": "Probeer beroepen uit voor je je studie kiest.",
-	"how_title": "Hoe werkt het",
-	"how_1_t": "Ontdek",
-	"how_1_d": "Swipe door beroepen, ook die waar je nog nooit van hoorde.",
-	"how_2_t": "Probeer",
-	"how_2_d": "Speel een dag als professional, in 5 minuten.",
-	"how_3_t": "Jouw kaart",
-	"how_3_d": "Zie wat je echt aantrekt, en welke studies ernaartoe leiden in België.",
 	"try_sim": "Simulatie proberen",
 	"sim_soon": "Simulatie komt eraan",
 	"sim_step": "Stap {n} / {total}",
@@ -69,5 +62,7 @@
 	"sim_more": "Meer beroepen ontdekken",
 	"map_sims": "Jouw simulaties",
 	"footer": "Mivo · gemaakt in Brussel",
-	"mivo_sim_think": "Denk goed na. Of niet, jij kiest."
+	"mivo_sim_think": "Denk goed na. Of niet, jij kiest.",
+	"home_jobs_title": "Al in Mivo",
+	"home_jobs_sub": "En dit is nog maar het begin: we voegen elke week beroepen toe, ook die waar niemand het over heeft op de studiebeurs."
 }

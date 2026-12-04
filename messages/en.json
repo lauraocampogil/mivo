@@ -37,13 +37,6 @@
 	"lang_label": "Language",
 	"nav_home": "Home",
 	"hero_title": "Try out jobs before you choose what to study.",
-	"how_title": "How it works",
-	"how_1_t": "Discover",
-	"how_1_d": "Swipe through jobs, even ones you’ve never heard of.",
-	"how_2_t": "Try",
-	"how_2_d": "Play a day as a pro, in 5 minutes.",
-	"how_3_t": "Your map",
-	"how_3_d": "See what really draws you in, and which studies lead there in Belgium.",
 	"try_sim": "Try the simulation",
 	"sim_soon": "Simulation coming soon",
 	"sim_step": "Step {n} / {total}",
@@ -69,5 +62,7 @@
 	"sim_more": "Discover more jobs",
 	"map_sims": "Your simulations",
 	"footer": "Mivo · made in Brussels",
-	"mivo_sim_think": "Think it through. Or don’t, your call."
+	"mivo_sim_think": "Think it through. Or don’t, your call.",
+	"home_jobs_title": "Already in Mivo",
+	"home_jobs_sub": "And it’s just the start: we add jobs every week, even the ones nobody mentions at the study fair."
 }

@@ -123,7 +123,7 @@
 		{/if}
 	</div>
 	<div class="h-2 overflow-hidden rounded-full bg-line">
-		<div class="h-full rounded-full transition-[width] duration-500" style="width: {progressPct}%; background: linear-gradient(90deg, #ff2d95, #ff7a3d, #ffad0a);"></div>
+		<div class="h-full rounded-full bg-sun transition-[width] duration-500" style="width: {progressPct}%"></div>
 	</div>
 </div>
 
@@ -135,11 +135,11 @@
 		</p>
 	</div>
 
-	<div class="card flex flex-col gap-6 rounded-[32px] p-7 md:p-9">
+	<div class="card flex flex-col gap-6 rounded-3xl p-7 md:p-9">
 		{#if phase === 'play' || phase === 'feedback'}
 			<div class="flex flex-col gap-2">
-				<span class="chip self-start rounded-full px-3 py-1 text-sm font-bold">{step.time}</span>
-				<h1 class="text-3xl font-extrabold tracking-tight md:text-4xl">{step.title[locale]}</h1>
+				<span class="font-display text-sm font-bold text-muted">{step.time}</span>
+				<h1 class="text-2xl font-bold md:text-3xl">{step.title[locale]}</h1>
 				<p class="text-lg leading-snug text-muted">{step.text[locale]}</p>
 			</div>
 
@@ -217,7 +217,7 @@
 			{/if}
 		{:else if phase === 'rate'}
 			<div class="flex flex-col gap-2">
-				<h1 class="text-3xl font-extrabold tracking-tight md:text-4xl">{m.rate_title()}</h1>
+				<h1 class="text-2xl font-bold md:text-3xl">{m.rate_title()}</h1>
 				<p class="text-lg text-muted">{m.rate_sub()}</p>
 			</div>
 			<div class="flex flex-col gap-5">
@@ -245,16 +245,16 @@
 			>{m.rate_save()}</button>
 		{:else}
 			<div class="flex flex-col gap-2">
-				<h1 class="text-sunset text-4xl font-extrabold tracking-tight md:text-5xl">{m.sim_end_title()}</h1>
+				<h1 class="text-3xl font-bold md:text-4xl">{m.sim_end_title()}</h1>
 				<p class="text-xl font-semibold">{m.sim_end_good({ score, total: scored })}</p>
 			</div>
 			<div class="flex flex-col gap-1">
-				<h2 class="text-xs font-bold uppercase tracking-widest text-sun">{m.sim_reality()}</h2>
+				<h2 class="font-semibold">{m.sim_reality()}</h2>
 				<p class="text-base leading-snug">{sim.reality[locale]}</p>
 			</div>
 			{#if profession}
 				<div class="flex flex-col gap-1">
-					<h2 class="text-xs font-bold uppercase tracking-widest text-sun">{m.sim_studies()}</h2>
+					<h2 class="font-semibold">{m.sim_studies()}</h2>
 					<p class="text-base leading-snug">{profession.text[locale].studies}</p>
 				</div>
 			{/if}

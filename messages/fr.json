@@ -37,13 +37,6 @@
 	"lang_label": "Langue",
 	"nav_home": "Accueil",
 	"hero_title": "Teste des métiers avant de choisir tes études.",
-	"how_title": "Comment ça marche",
-	"how_1_t": "Découvre",
-	"how_1_d": "Swipe des métiers, même ceux dont tu n’as jamais entendu parler.",
-	"how_2_t": "Teste",
-	"how_2_d": "Joue une journée dans la peau d’un·e pro, en 5 minutes.",
-	"how_3_t": "Ta carte",
-	"how_3_d": "Vois ce qui t’attire vraiment, et quelles études y mènent en Belgique.",
 	"try_sim": "Tester la simulation",
 	"sim_soon": "Simulation bientôt",
 	"sim_step": "Étape {n} / {total}",
@@ -69,5 +62,7 @@
 	"sim_more": "Découvrir d’autres métiers",
 	"map_sims": "Tes simulations",
 	"footer": "Mivo · fait à Bruxelles",
-	"mivo_sim_think": "Réfléchis bien. Ou pas, c’est toi qui vois."
+	"mivo_sim_think": "Réfléchis bien. Ou pas, c’est toi qui vois.",
+	"home_jobs_title": "Déjà dans Mivo",
+	"home_jobs_sub": "Et ce n’est que le début : on ajoute des métiers chaque semaine, même ceux dont personne ne parle au salon de l’étudiant."
 }

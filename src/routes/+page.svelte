@@ -8,16 +8,14 @@
 
 	const href = (path: string) => resolve(localizeHref(path) as Path);
 	const hasProgress = $derived(progress.data.liked.length + progress.data.skipped.length > 0);
-	const steps = [
-		{ n: '01', title: m.how_1_t, text: m.how_1_d },
-		{ n: '02', title: m.how_2_t, text: m.how_2_d },
-		{ n: '03', title: m.how_3_t, text: m.how_3_d }
-	];
+	import { professions, type Locale } from '#lib/data/professions.ts';
+	import { getLocale } from '#lib/paraglide/runtime.js';
+	const locale = getLocale() as Locale;
 </script>
 
 <section class="grid items-center gap-10 md:grid-cols-[1.1fr_1fr] md:gap-16">
 	<div class="flex flex-col gap-6 text-center md:text-left">
-		<h1 class="text-5xl font-extrabold leading-[0.95] tracking-tight md:text-7xl">{m.hero_title()}</h1>
+		<h1 class="text-4xl font-bold leading-[1.05] md:text-6xl">{m.hero_title()}</h1>
 		<p class="text-xl leading-snug text-muted md:max-w-md">
 			<span class="font-bold text-ink">{m.home_hello()}</span>
 			{m.home_sub()}
@@ -35,15 +33,12 @@
 	</div>
 </section>
 
-<section class="mt-20 flex flex-col gap-8">
-	<h2 class="text-3xl font-extrabold tracking-tight md:text-4xl">{m.how_title()}</h2>
-	<div class="grid gap-4 md:grid-cols-3">
-		{#each steps as step (step.n)}
-			<div class="card flex flex-col gap-3 rounded-3xl p-7">
-				<span class="text-sunset text-3xl font-extrabold">{step.n}</span>
-				<h3 class="text-xl font-bold">{step.title()}</h3>
-				<p class="leading-snug text-muted">{step.text()}</p>
-			</div>
+<section class="mt-20 flex flex-col gap-6">
+	<h2 class="text-2xl font-bold md:text-3xl">{m.home_jobs_title()}</h2>
+	<ul class="flex flex-wrap gap-2">
+		{#each professions as p (p.id)}
+			<li class="tag rounded-full bg-white px-4 py-2 text-base font-medium">{p.text[locale].name}</li>
 		{/each}
-	</div>
+	</ul>
+	<p class="max-w-xl text-muted">{m.home_jobs_sub()}</p>
 </section>

@@ -1,13 +1,16 @@
 @import 'tailwindcss';
+@import '@fontsource/unbounded/500.css';
+@import '@fontsource/unbounded/700.css';
+@import '@fontsource-variable/onest';
 
 @theme {
-	--font-sans: 'Inter Tight', ui-sans-serif, system-ui, sans-serif;
+	--font-sans: 'Onest Variable', ui-sans-serif, system-ui, sans-serif;
+	--font-display: 'Unbounded', ui-sans-serif, system-ui, sans-serif;
 	--color-ink: #1a1820;
 	--color-muted: #5f5b66;
-	--color-line: #e6e2dc;
+	--color-line: #e2ded7;
 	--color-paper: #f4f2ee;
-	--color-sun: #b4400e;
-	--color-sun-soft: #fff0e6;
+	--color-sun: #ff7a3d;
 }
 
 html,
@@ -19,21 +22,21 @@ body {
 	margin: 0;
 	color: var(--color-ink);
 	font-family: var(--font-sans);
+	font-size: 17px;
 	background: var(--color-paper);
 	-webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+.font-display {
+	font-family: var(--font-display);
+	letter-spacing: -0.02em;
 }
 
 .card {
 	background: #fff;
 	border: 1px solid var(--color-line);
-	box-shadow: 0 1px 0 rgba(26, 24, 32, 0.02), 0 12px 32px rgba(26, 24, 32, 0.05);
-}
-
-.text-sunset {
-	background: linear-gradient(90deg, #ff2d95 0%, #ff7a3d 55%, #ffad0a 100%);
-	-webkit-background-clip: text;
-	background-clip: text;
-	color: transparent;
 }
 
 .btn-primary {
@@ -49,10 +52,10 @@ body {
 	color: var(--color-ink);
 }
 .btn-secondary:hover {
-	border-color: #cfc9c0;
+	border-color: var(--color-ink);
 }
 
-.chip {
-	background: var(--color-sun-soft);
-	color: var(--color-sun);
+.tag {
+	border: 1px solid var(--color-line);
+	color: var(--color-ink);
 }

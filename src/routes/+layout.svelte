@@ -24,18 +24,10 @@
 	<meta name="description" content={m.tagline()} />
 </svelte:head>
 
-<svg aria-hidden="true" class="pointer-events-none fixed inset-0 z-0 h-full w-full opacity-[0.22] mix-blend-multiply">
-	<filter id="page-grain">
-		<feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch" />
-		<feColorMatrix type="saturate" values="0" />
-	</filter>
-	<rect width="100%" height="100%" filter="url(#page-grain)" />
-</svg>
-
 <div class="relative z-10 flex min-h-dvh flex-col">
-	<header class="border-b border-line/80 bg-paper/80 backdrop-blur">
+	<header class="border-b border-line">
 		<div class="mx-auto flex max-w-6xl items-center gap-3 px-4 py-4 md:gap-6 md:px-8">
-			<a href={href('/')} class="text-sunset text-2xl font-extrabold tracking-tight">Mivo</a>
+			<a href={href('/')} class="font-display text-2xl font-bold">mivo</a>
 			<nav class="flex items-center text-sm font-semibold md:gap-1 md:text-[15px]">
 				{#each links as link (link.path)}
 					<a
