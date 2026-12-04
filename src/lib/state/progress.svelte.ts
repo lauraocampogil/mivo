@@ -1,25 +1,22 @@
-const browser = typeof window !== 'undefined';
 import { professions, type Trait } from '#lib/data/professions.ts';
-import type { Aura } from '#lib/components/Mivo.svelte';
 
 // Progression du joueur, gardée sur l'appareil (pas besoin de compte).
 // Plus tard : synchronisée avec Supabase quand l'utilisateur crée un compte (optionnel).
 
+export type Rating = 'love' | 'meh' | 'no';
+
 interface ProgressData {
 	liked: string[];
 	skipped: string[];
-	aura: Aura;
+	/** simulation id -> part id -> rating */
+	sims: Record<string, Record<string, Rating>>;
 }
 
-const KEY = 'mivo-progress-v1';
-const auras: Aura[] = ['electric', 'sunset', 'ocean'];
+const KEY = 'mivo-progress-v2';
+const browser = typeof window !== 'undefined';
 
 function load(): ProgressData {
-	const fallback: ProgressData = {
-		liked: [],
-		skipped: [],
-		aura: browser ? auras[Math.floor(Math.random() * auras.length)] : 'electric'
-	};
+	const fallback: ProgressData = { liked: [], skipped: [], sims: {} };
 	if (!browser) return fallback;
 	try {
 		const raw = localStorage.getItem(KEY);
@@ -46,12 +43,8 @@ class Progress {
 		}
 	}
 
-	get seen() {
-		return new Set([...this.data.liked, ...this.data.skipped]);
-	}
-
 	get remaining() {
-		const seen = this.seen;
+		const seen = new Set([...this.data.liked, ...this.data.skipped]);
 		return professions.filter((p) => !seen.has(p.id));
 	}
 
@@ -63,9 +56,13 @@ class Progress {
 		if (!this.data.skipped.includes(id)) this.data.skipped.push(id);
 	}
 
-	reset() {
+	resetDeck() {
 		this.data.liked = [];
 		this.data.skipped = [];
+	}
+
+	saveSim(simId: string, ratings: Record<string, Rating>) {
+		this.data.sims[simId] = ratings;
 	}
 
 	/** share of liked professions that carry each trait, 0-100 */

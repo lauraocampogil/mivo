@@ -34,8 +34,8 @@ export default defineConfig({
 				short_name: 'Mivo',
 				description: 'Teste des métiers avant de choisir tes études.',
 				lang: 'fr',
-				theme_color: '#ECEBFF',
-				background_color: '#ECEBFF',
+				theme_color: '#F4F2EE',
+				background_color: '#F4F2EE',
 				display: 'standalone',
 				start_url: '/',
 				icons: [

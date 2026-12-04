@@ -8,7 +8,7 @@
 	let {
 		mood = 'burlon',
 		hat = 'ninguno',
-		aura = 'electric',
+		aura = 'sunset',
 		size = 200,
 		float = true
 	}: { mood?: Mood; hat?: Hat; aura?: Aura; size?: number; float?: boolean } = $props();
@@ -26,7 +26,7 @@
 		'M100 22 C148 22 172 60 172 108 L172 150 C172 168 162 178 152 176 C142 174 140 186 128 188 C116 190 112 180 100 182 C88 184 84 192 72 188 C60 184 58 174 48 176 C36 178 28 166 28 150 L28 108 C28 60 52 22 100 22 Z';
 </script>
 
-<div class="mivo" class:float style="width: {size}px">
+<div class="mivo" class:float style="width: {size}px; max-width: 100%">
 	<svg viewBox="0 0 200 220" role="img" aria-label="Mivo">
 		<defs>
 			<clipPath id="{uid}-clip"><path d={body} /></clipPath>
