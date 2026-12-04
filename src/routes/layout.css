@@ -1,16 +1,58 @@
 @import 'tailwindcss';
-@import '@fontsource/unbounded/500.css';
-@import '@fontsource/unbounded/700.css';
+@import '@fontsource/bagel-fat-one/400.css';
+@import '@fontsource/lilita-one/400.css';
+@import '@fontsource/syne/800.css';
+@import '@fontsource/dela-gothic-one/400.css';
 @import '@fontsource-variable/onest';
 
 @theme {
 	--font-sans: 'Onest Variable', ui-sans-serif, system-ui, sans-serif;
-	--font-display: 'Unbounded', ui-sans-serif, system-ui, sans-serif;
-	--color-ink: #1a1820;
-	--color-muted: #5f5b66;
-	--color-line: #e2ded7;
+	--font-display: var(--display-font);
+	--color-fg: var(--fg);
+	--color-bg: var(--bg);
+	--color-ink: var(--fg);
+	--color-muted: var(--muted);
+	--color-line: var(--line);
 	--color-paper: #f4f2ee;
 	--color-sun: #ff7a3d;
+}
+
+/* Themes: the page background and what sits on it. Cards stay white. */
+:root {
+	--bg: #2b35f0;
+	--fg: #ffffff;
+	--muted: rgba(255, 255, 255, 0.8);
+	--line: rgba(255, 255, 255, 0.24);
+	--btn-bg: #ffe14d;
+	--btn-fg: #16131f;
+	--display-font: 'Bagel Fat One', ui-sans-serif, system-ui, sans-serif;
+	--display-weight: 400;
+}
+:root[data-bg='lilac'] {
+	--bg: #c8b6ff;
+	--fg: #16131f;
+	--muted: #3d3554;
+	--line: rgba(22, 19, 31, 0.16);
+	--btn-bg: #16131f;
+	--btn-fg: #ffffff;
+}
+:root[data-bg='orange'] {
+	--bg: #ff6a1a;
+	--fg: #16131f;
+	--muted: #3a1c0c;
+	--line: rgba(22, 19, 31, 0.18);
+	--btn-bg: #16131f;
+	--btn-fg: #ffffff;
+}
+:root[data-font='lilita'] {
+	--display-font: 'Lilita One', ui-sans-serif, system-ui, sans-serif;
+}
+:root[data-font='syne'] {
+	--display-font: 'Syne', ui-sans-serif, system-ui, sans-serif;
+	--display-weight: 800;
+}
+:root[data-font='dela'] {
+	--display-font: 'Dela Gothic One', ui-sans-serif, system-ui, sans-serif;
 }
 
 html,
@@ -20,42 +62,51 @@ body {
 
 body {
 	margin: 0;
-	color: var(--color-ink);
+	color: var(--fg);
 	font-family: var(--font-sans);
 	font-size: 17px;
-	background: var(--color-paper);
+	background: var(--bg);
 	-webkit-font-smoothing: antialiased;
+	transition: background-color 200ms ease;
 }
 
 h1,
 h2,
 .font-display {
-	font-family: var(--font-display);
-	letter-spacing: -0.02em;
+	font-family: var(--display-font);
+	font-weight: var(--display-weight) !important;
+	letter-spacing: -0.01em;
 }
 
 .card {
+	--fg: #16131f;
+	--muted: #5f5b66;
+	--line: #e2ded7;
+	--btn-bg: #16131f;
+	--btn-fg: #ffffff;
 	background: #fff;
-	border: 1px solid var(--color-line);
+	color: var(--fg);
+	border: 1px solid #e2ded7;
 }
 
 .btn-primary {
-	background: var(--color-ink);
-	color: #fff;
+	background: var(--btn-bg);
+	color: var(--btn-fg);
+	transition: transform 120ms ease;
 }
 .btn-primary:hover {
-	background: #000;
+	transform: translateY(-1px);
 }
 .btn-secondary {
-	background: #fff;
-	border: 1px solid var(--color-line);
-	color: var(--color-ink);
+	background: transparent;
+	border: 1.5px solid var(--line);
+	color: var(--fg);
 }
 .btn-secondary:hover {
-	border-color: var(--color-ink);
+	border-color: var(--fg);
 }
 
 .tag {
-	border: 1px solid var(--color-line);
-	color: var(--color-ink);
+	border: 1px solid var(--line);
+	color: var(--fg);
 }

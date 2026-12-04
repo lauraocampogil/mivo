@@ -6,6 +6,8 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import './layout.css';
 	import favicon from '#lib/assets/favicon.svg';
+	import DemoPanel from '#lib/components/DemoPanel.svelte';
+	const showDemoPanel = import.meta.env.DEV || !!import.meta.env.VITE_DEMO;
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
@@ -32,7 +34,7 @@
 				{#each links as link (link.path)}
 					<a
 						href={href(link.path)}
-						class="rounded-full px-2.5 py-2 md:px-3 {current.startsWith(link.path) ? 'bg-white text-ink' : 'text-muted hover:text-ink'}"
+						class="rounded-full px-2.5 py-2 md:px-3 {current.startsWith(link.path) ? 'bg-fg/15 text-fg' : 'text-muted hover:text-fg'}"
 						aria-current={current.startsWith(link.path) ? 'page' : undefined}
 					>{link.label()}</a>
 				{/each}
@@ -42,7 +44,7 @@
 					<a
 						href={resolve(localizeHref(page.url.pathname, { locale }) as Path)}
 						data-sveltekit-reload
-						class="rounded-full px-2 py-1.5 uppercase md:px-2.5 {getLocale() === locale ? 'bg-ink text-white' : 'text-muted hover:text-ink'}"
+						class="rounded-full px-2 py-1.5 uppercase md:px-2.5 {getLocale() === locale ? 'bg-fg text-bg' : 'text-muted hover:text-fg'}"
 						aria-current={getLocale() === locale ? 'true' : undefined}
 					>{locale}</a>
 				{/each}
@@ -53,6 +55,8 @@
 	<main class="mx-auto flex w-full max-w-6xl flex-1 flex-col px-5 py-8 md:px-8 md:py-12">
 		{@render children()}
 	</main>
+
+	{#if showDemoPanel}<DemoPanel />{/if}
 
 	<footer class="mx-auto w-full max-w-6xl px-5 py-8 text-sm text-muted md:px-8">{m.footer()}</footer>
 </div>

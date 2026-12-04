@@ -144,7 +144,7 @@
 			</div>
 
 			{#if step.kind === 'intro'}
-				<button type="button" onclick={next} class="btn-primary self-start rounded-full px-7 py-4 text-lg font-bold">{m.sim_start()}</button>
+				<button type="button" onclick={next} class="btn-primary self-start rounded-full px-5 py-2.5 text-base font-bold">{m.sim_start()}</button>
 			{:else if step.kind === 'choice'}
 				<div class="flex flex-col gap-3">
 					{#each step.choices as choice, i (i)}
@@ -153,7 +153,7 @@
 							type="button"
 							onclick={() => choose(i)}
 							disabled={phase === 'feedback'}
-							class="rounded-2xl border-2 px-5 py-4 text-left text-base font-semibold transition
+							class="rounded-2xl border-2 px-4 py-3 text-left text-base font-semibold transition
 								{st === 'good' ? 'border-emerald-600 bg-emerald-50' : st === 'bad' ? 'border-rose-600 bg-rose-50' : 'border-line bg-white hover:border-ink'}
 								{phase === 'feedback' && st === 'idle' ? 'opacity-50' : ''}"
 						>{choice.text[locale]}</button>
@@ -168,7 +168,7 @@
 							onclick={() => toggleOrder(item.id)}
 							disabled={phase === 'feedback'}
 							aria-pressed={pos >= 0}
-							class="flex items-center gap-4 rounded-2xl border-2 px-5 py-4 text-left transition {pos >= 0 ? 'border-ink bg-paper' : 'border-line bg-white hover:border-ink'}"
+							class="flex items-center gap-4 rounded-2xl border-2 px-4 py-3 text-left transition {pos >= 0 ? 'border-ink bg-paper' : 'border-line bg-white hover:border-ink'}"
 						>
 							<span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-lg font-extrabold {pos >= 0 ? 'bg-ink text-white' : 'bg-paper text-muted'}">{pos >= 0 ? pos + 1 : '·'}</span>
 							<span class="flex flex-col">
@@ -179,7 +179,7 @@
 					{/each}
 					{#if phase === 'play'}
 						<div class="flex flex-wrap items-center gap-3">
-							<button type="button" onclick={check} disabled={order.length < step.items.length} class="btn-primary rounded-full px-7 py-3 text-base font-bold disabled:opacity-40">{m.sim_check()}</button>
+							<button type="button" onclick={check} disabled={order.length < step.items.length} class="btn-primary rounded-full px-5 py-2.5 text-[15px] font-bold disabled:opacity-40">{m.sim_check()}</button>
 							<button type="button" onclick={() => (order = [])} class="text-sm font-semibold text-muted underline">{m.sim_reset()}</button>
 						</div>
 					{/if}
@@ -195,7 +195,7 @@
 								onclick={() => togglePick(item.id)}
 								disabled={phase === 'feedback'}
 								aria-pressed={on}
-								class="flex items-center gap-3 rounded-2xl border-2 px-4 py-4 text-left font-semibold transition
+								class="flex items-center gap-3 rounded-2xl border-2 px-4 py-3 text-left font-semibold transition
 									{phase === 'feedback' ? (right ? 'border-emerald-600 bg-emerald-50' : on ? 'border-rose-600 bg-rose-50' : 'border-line opacity-50') : on ? 'border-ink bg-paper' : 'border-line bg-white hover:border-ink'}"
 							>
 								<span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 {on ? 'border-ink bg-ink text-white' : 'border-line'}" aria-hidden="true">{on ? '✓' : ''}</span>
@@ -204,7 +204,7 @@
 						{/each}
 					</div>
 					{#if phase === 'play'}
-						<button type="button" onclick={check} disabled={selection.length === 0} class="btn-primary self-start rounded-full px-7 py-3 text-base font-bold disabled:opacity-40">{m.sim_check()}</button>
+						<button type="button" onclick={check} disabled={selection.length === 0} class="btn-primary self-start rounded-full px-5 py-2.5 text-[15px] font-bold disabled:opacity-40">{m.sim_check()}</button>
 					{/if}
 				</div>
 			{/if}
@@ -213,7 +213,7 @@
 				<div class="rounded-2xl px-5 py-4 {lastGood ? 'bg-emerald-50 text-emerald-900' : 'bg-rose-50 text-rose-900'}" role="status">
 					<p class="text-base font-semibold leading-snug">{feedback}</p>
 				</div>
-				<button type="button" onclick={next} class="btn-primary self-start rounded-full px-7 py-4 text-lg font-bold">{m.sim_next()}</button>
+				<button type="button" onclick={next} class="btn-primary self-start rounded-full px-5 py-2.5 text-base font-bold">{m.sim_next()}</button>
 			{/if}
 		{:else if phase === 'rate'}
 			<div class="flex flex-col gap-2">
@@ -241,7 +241,7 @@
 				type="button"
 				onclick={saveRatings}
 				disabled={Object.keys(ratings).length < sim.parts.length}
-				class="btn-primary self-start rounded-full px-7 py-4 text-lg font-bold disabled:opacity-40"
+				class="btn-primary self-start rounded-full px-5 py-2.5 text-base font-bold disabled:opacity-40"
 			>{m.rate_save()}</button>
 		{:else}
 			<div class="flex flex-col gap-2">
@@ -259,8 +259,8 @@
 				</div>
 			{/if}
 			<div class="flex flex-col gap-3 sm:flex-row">
-				<a href={href('/mapa')} class="btn-primary rounded-full px-7 py-4 text-center text-lg font-bold">{m.sim_to_map()}</a>
-				<a href={href('/descubrir')} class="btn-secondary rounded-full px-7 py-4 text-center text-lg font-bold">{m.sim_more()}</a>
+				<a href={href('/mapa')} class="btn-primary rounded-full px-5 py-2.5 text-center text-base font-bold">{m.sim_to_map()}</a>
+				<a href={href('/descubrir')} class="btn-secondary rounded-full px-5 py-2.5 text-center text-base font-bold">{m.sim_more()}</a>
 			</div>
 		{/if}
 	</div>

@@ -123,25 +123,28 @@
 			</div>
 
 			{#if sim}
-				<a href={href(`/simulacion/${sim.id}`)} class="btn-primary self-start rounded-full px-5 py-3 text-sm font-bold">{m.try_sim()} →</a>
+				<a href={href(`/simulacion/${sim.id}`)} class="btn-primary self-start rounded-full px-4 py-2 text-sm font-bold">{m.try_sim()} →</a>
 			{:else if current.simulation}
 				<span class="tag self-start rounded-full px-4 py-2 text-sm text-muted">{m.sim_soon()}</span>
 			{/if}
 		</article>
 
 		<div class="grid grid-cols-2 gap-3">
-			<button type="button" onclick={() => decide(-1)} class="btn-secondary rounded-full px-4 py-4 text-base font-bold">
+			<button type="button" onclick={() => decide(-1)} class="btn-secondary rounded-full px-4 py-2.5 text-[15px] font-bold">
 				{m.deck_skip()}
 			</button>
-			<button type="button" onclick={() => decide(1)} class="btn-primary rounded-full px-4 py-4 text-base font-bold">
+			<button type="button" onclick={() => decide(1)} class="btn-primary rounded-full px-4 py-2.5 text-[15px] font-bold">
 				{m.deck_like()}
 			</button>
 		</div>
+		{#if progress.mivoType}
+			<a href={href('/mapa')} class="self-center text-[15px] font-semibold underline">{m.deck_done_cta()} →</a>
+		{/if}
 	{:else}
 		<div class="card flex flex-1 flex-col items-center justify-center gap-4 rounded-3xl p-10 text-center">
 			<h2 class="text-3xl font-bold">{m.deck_done_title()}</h2>
 			<p class="text-lg text-muted">{m.deck_done_sub()}</p>
-			<a href={href('/mapa')} class="btn-primary rounded-full px-7 py-4 text-lg font-bold">{m.deck_done_cta()}</a>
+			<a href={href('/mapa')} class="btn-primary rounded-full px-5 py-2.5 text-base font-bold">{m.deck_done_cta()}</a>
 			<button type="button" onclick={() => progress.resetDeck()} class="text-sm font-semibold text-muted underline">
 				{m.deck_restart()}
 			</button>

@@ -1,4 +1,7 @@
 import { professions, type Trait } from '#lib/data/professions.ts';
+import { typeFromScores } from '#lib/data/types.ts';
+
+export const LIKES_FOR_TYPE = 3;
 
 // Progression du joueur, gardée sur l'appareil (pas besoin de compte).
 // Plus tard : synchronisée avec Supabase quand l'utilisateur crée un compte (optionnel).
@@ -63,6 +66,11 @@ class Progress {
 
 	saveSim(simId: string, ratings: Record<string, Rating>) {
 		this.data.sims[simId] = ratings;
+	}
+
+	/** the player's Mivo, once they liked enough jobs */
+	get mivoType() {
+		return this.data.liked.length >= LIKES_FOR_TYPE ? typeFromScores(this.traitScores) : null;
 	}
 
 	/** share of liked professions that carry each trait, 0-100 */
