@@ -12,6 +12,7 @@
 	import { reveal } from '#lib/motion.ts';
 	import Words from '#lib/components/Words.svelte';
 	import SaveCard from '#lib/components/SaveCard.svelte';
+	import Wardrobe from '#lib/components/Wardrobe.svelte';
 	import { account } from '#lib/state/account.svelte.ts';
 	import { accountsEnabled } from '#lib/supabase.ts';
 
@@ -99,7 +100,7 @@
 {#if type}
 	<section class="surface grid overflow-hidden rounded-[36px] md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
 		<div class="flex items-center justify-center p-10 md:p-14" style="background: {tint(type.color, 0.35)}">
-			<span class="sticker unveil w-56 md:w-72">{@html stickerSvg(type.id, type.name)}</span>
+			<span class="sticker unveil w-56 md:w-72">{@html stickerSvg(type.id, type.name, progress.wearing)}</span>
 		</div>
 		<div class="flex flex-col gap-5 p-7 md:p-12">
 			<p class="font-semibold text-muted">{m.type_you_are()}</p>
@@ -159,6 +160,8 @@
 		</div>
 	</section>
 
+	<Wardrobe id={type.id} name={type.name} color={type.color} />
+
 	{#if accountsEnabled}<section class="mt-6"><SaveCard onEmailResult={emailResult} /></section>{/if}
 
 	{#if liked.length || simsDone.length}
@@ -202,6 +205,7 @@
 		<p class="max-w-md text-lg text-muted">{m.res_none_text()}</p>
 		<a href={href('/test')} class="btn-primary rounded-full px-6 py-3 text-base font-bold">{m.hero_cta()} →</a>
 	</section>
+	<Wardrobe id="mivo-contento-ninguno" name="Mivo" color="#2B35F0" />
 {/if}
 
 <style>

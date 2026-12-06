@@ -1,6 +1,7 @@
 import { professions, type Trait, type Profession } from '#lib/data/professions.ts';
 import { typeFromScores, getMivoType } from '#lib/data/types.ts';
 import { scoreTest } from '#lib/data/test.ts';
+import { ITEMS, getItem } from '#lib/accessories.ts';
 
 // Progression du joueur, gardée sur l'appareil (pas besoin de compte).
 // Plus tard : synchronisée avec Supabase quand l'utilisateur sauvegarde sa carte (optionnel).
@@ -18,13 +19,15 @@ interface ProgressData {
 	sims: Record<string, Record<string, Rating>>;
 	/** le métier du jour: day number -> guesses (job ids, '' = skipped clue) and outcome */
 	daily: Record<number, { guesses: string[]; won: boolean; done: boolean }>;
+	/** accessories the Mivo is wearing (one per slot) */
+	wear: string[];
 }
 
 const KEY = 'mivo-progress-v3';
 const browser = typeof window !== 'undefined';
 
 function load(): ProgressData {
-	const fallback: ProgressData = { test: {}, result: null, liked: [], skipped: [], sims: {}, daily: {} };
+	const fallback: ProgressData = { test: {}, result: null, liked: [], skipped: [], sims: {}, daily: {}, wear: [] };
 	if (!browser) return fallback;
 	try {
 		const raw = localStorage.getItem(KEY);
@@ -108,6 +111,46 @@ class Progress {
 			d -= 1;
 		}
 		return n;
+	}
+
+	/** longest run of consecutive days ever played: unlocks stay unlocked even if a streak breaks */
+	get bestStreak(): number {
+		const days = Object.keys(this.data.daily)
+			.map(Number)
+			.filter((d) => this.data.daily[d]?.done)
+			.sort((a, b) => a - b);
+		let best = 0;
+		let run = 0;
+		days.forEach((d, i) => {
+			run = i > 0 && d === days[i - 1] + 1 ? run + 1 : 1;
+			best = Math.max(best, run);
+		});
+		return best;
+	}
+
+	unlocked(id: string): boolean {
+		const item = getItem(id);
+		return !!item && this.bestStreak >= item.days;
+	}
+
+	/** worn items that are still unlocked */
+	get wearing(): string[] {
+		return (this.data.wear ?? []).filter((id) => this.unlocked(id));
+	}
+
+	/** put an item on (replacing whatever is in the same slot) or take it off */
+	toggleWear(id: string) {
+		const item = getItem(id);
+		if (!item || !this.unlocked(id)) return;
+		const now = this.data.wear ?? [];
+		this.data.wear = now.includes(id)
+			? now.filter((w) => w !== id)
+			: [...now.filter((w) => getItem(w)?.slot !== item.slot), id];
+	}
+
+	/** items that a best streak of `n` unlocks exactly (to celebrate them) */
+	newAt(n: number) {
+		return ITEMS.filter((i) => i.days === n);
 	}
 
 	saveSim(simId: string, ratings: Record<string, Rating>) {

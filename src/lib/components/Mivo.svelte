@@ -10,14 +10,15 @@
 		mood = 'burlon',
 		hat = 'ninguno',
 		size = 200,
-		float = true
-	}: { mood?: Mood; hat?: Hat; size?: number; float?: boolean } = $props();
+		float = true,
+		wear = []
+	}: { mood?: Mood; hat?: Hat; size?: number; float?: boolean; wear?: string[] } = $props();
 
 	const id = $derived(`mivo-${mood}-${hat === 'profesor' ? 'ninguno' : hat}`);
 </script>
 
 <div class="mivo" class:float style="width: {size}px; max-width: 100%">
-	{@html stickerSvg(id)}
+	{@html stickerSvg(id, 'Mivo', wear)}
 </div>
 
 <style>

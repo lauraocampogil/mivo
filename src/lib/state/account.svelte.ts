@@ -48,7 +48,8 @@ class Account {
 			liked: [...new Set([...(remote.liked ?? []), ...local.liked])],
 			skipped: [...new Set([...(remote.skipped ?? []), ...local.skipped])],
 			sims: { ...(remote.sims ?? {}), ...local.sims },
-			daily: { ...(remote.daily ?? {}), ...local.daily }
+			daily: { ...(remote.daily ?? {}), ...local.daily },
+			wear: local.wear?.length ? local.wear : (remote.wear ?? [])
 		};
 	}
 

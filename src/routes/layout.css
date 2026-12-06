@@ -428,3 +428,45 @@ h2,
 		animation: none;
 	}
 }
+
+/* accessoires : les ailes battent, l'aura tourne doucement */
+.mv-wing-L,
+.mv-wing-R {
+	transform-box: fill-box;
+	animation: mv-flap 1.6s ease-in-out infinite;
+	animation-delay: var(--d, 0s);
+}
+.mv-wing-L {
+	transform-origin: 100% 50%;
+}
+.mv-wing-R {
+	transform-origin: 0% 50%;
+	animation-name: mv-flap-r;
+}
+@keyframes mv-flap {
+	50% {
+		transform: rotate(-9deg);
+	}
+}
+@keyframes mv-flap-r {
+	50% {
+		transform: rotate(9deg);
+	}
+}
+.mv-aura {
+	transform-box: fill-box;
+	transform-origin: center;
+	animation: mv-spin 18s linear infinite;
+}
+@keyframes mv-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.mv-wing-L,
+	.mv-wing-R,
+	.mv-aura {
+		animation: none;
+	}
+}

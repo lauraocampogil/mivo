@@ -2,13 +2,21 @@
 // Dessins : scripts/stickers.py → src/lib/stickers.ts
 import type { MivoType } from '#lib/data/types.ts';
 import { stickers, stickerColors, STICKER_VIEWBOX } from '#lib/stickers.ts';
+import { wearLayers } from '#lib/accessories.ts';
 
 /** small per-character delay so a row of Mivo never blinks in sync */
 const delay = (id: string) => ([...id].reduce((n, ch) => n + ch.charCodeAt(0), 0) % 37) / 10;
 
-export function stickerSvg(id: string, label = 'Mivo'): string {
+export function stickerSvg(id: string, label = 'Mivo', wear: string[] = []): string {
 	const who = id.split('-')[0];
-	return `<svg xmlns="http://www.w3.org/2000/svg" class="mv mv-${who}" style="--d:${delay(id)}s" viewBox="${STICKER_VIEWBOX}" width="224" height="214" role="img" aria-label="${label}">${stickers[id] ?? ''}</svg>`;
+	let inner = stickers[id] ?? '';
+	if (wear.length) {
+		// accessories move with the body: back layers go first inside it, front layers last
+		const { back, front } = wearLayers(who, wear);
+		const open = '<g class="mv-body">';
+		inner = inner.startsWith(open) ? open + back + inner.slice(open.length, -4) + front + '</g>' : back + inner + front;
+	}
+	return `<svg xmlns="http://www.w3.org/2000/svg" class="mv mv-${who}" style="--d:${delay(id)}s" viewBox="${STICKER_VIEWBOX}" width="224" height="214" role="img" aria-label="${label}">${inner}</svg>`;
 }
 
 /** Full SVG markup for a Mivo type. */

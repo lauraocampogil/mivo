@@ -67,7 +67,7 @@
 			</nav>
 			{#if myType}
 				<a href={href('/mapa')} class="flex items-center gap-2 rounded-full bg-white py-1 pl-1 pr-4 text-[15px] font-bold text-ink-dark">
-					<span class="sticker block w-9">{@html stickerSvg(myType.id, myType.name)}</span>
+					<span class="sticker block w-9">{@html stickerSvg(myType.id, myType.name, progress.wearing)}</span>
 					<span class="hidden sm:inline">{m.nav_your_mivo()} :</span> {myType.name}
 				</a>
 			{:else}
