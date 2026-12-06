@@ -1,6 +1,6 @@
 import { paraglideVitePlugin } from '@inlang/paraglide-js';
 import tailwindcss from '@tailwindcss/vite';
-import vercel from '@sveltejs/adapter-vercel';
+import cloudflare from '@sveltejs/adapter-cloudflare';
 import staticAdapter from '@sveltejs/adapter-static';
 
 // DEMO=1 builds a static copy (no server) for quick previews.
@@ -27,7 +27,7 @@ export default defineConfig({
 					runes: ({ filename }) =>
 						filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 				},
-				adapter: demo ? staticAdapter() : vercel(),
+				adapter: demo ? staticAdapter() : cloudflare(),
 				router: { type: demo ? 'hash' : 'pathname' },
 				appDir: demo ? 'app' : '_app'
 			},

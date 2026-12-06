@@ -7,7 +7,7 @@ PWA gratuite pour les jeunes de 16-18 ans en Belgique : découvrir et tester des
 - Tailwind CSS 4
 - Paraglide (i18n, `messages/{fr,nl,en}.json`)
 - `@vite-pwa/sveltekit` (installable, hors ligne)
-- Adapter Vercel
+- Adapter Cloudflare (Workers) — build : `npm run build`, déploiement : `npx wrangler deploy`
 - Supabase : à venir (compte optionnel, stats anonymes pour les sponsors)
 
 ## Lancer en local
