@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Plane, Play, MousePointerClick } from '@lucide/svelte';
+	import { Plane, Play, MousePointerClick, Footprints } from '@lucide/svelte';
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import type { Path } from '$app/types';
@@ -100,8 +100,8 @@
 			<h1 class="text-[44px] leading-[1.02] text-ink-dark md:text-[68px]"><Words text={m.hero_q()} /></h1>
 			<p class="fade mt-4 max-w-[480px] text-lg leading-relaxed text-[#2b2834] md:text-xl" style="animation-delay:600ms">{t.sub}</p>
 			<div class="fade mt-7 flex flex-col items-start gap-3" style="animation-delay:800ms">
-				<button type="button" onclick={() => enter('airport')} class="go inline-flex items-center gap-2.5 rounded-full bg-blue px-7 py-4 text-lg font-bold text-white"><Plane size={20} strokeWidth={2.5} />{t.cta} →</button>
-				<span class="text-[15px] font-semibold text-[#3d3a45]">{t.cta_s}</span>
+				<a href={href('/jouer/ville')} class="go inline-flex items-center gap-2.5 rounded-full bg-blue px-7 py-4 text-lg font-bold text-white"><Footprints size={20} strokeWidth={2.5} />{t.enter_city} →</a>
+				<button type="button" onclick={() => enter('airport')} class="inline-flex items-center gap-2 text-[15px] font-bold text-[#2b2834] underline underline-offset-4"><Plane size={16} strokeWidth={2.5} />{t.cta}</button>
 			</div>
 		</div>
 	</div>

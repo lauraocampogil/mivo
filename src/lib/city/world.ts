@@ -33,19 +33,21 @@ export class City {
 	renderer: THREE.WebGLRenderer;
 	scene = new THREE.Scene();
 	cam: THREE.OrthographicCamera;
-	private ray = new THREE.Raycaster();
-	private buildings = new Map<string, THREE.Group>();
-	private movers: Mover[] = [];
-	private hovered: string | null = null;
-	private t = 0;
-	private zoom = 1.12; // starts a little closer, settles on load
-	private zoomTarget = 1;
-	private focus = new THREE.Vector3(-34, 0, -6);
-	private baseFocus = new THREE.Vector3(-34, 0, -6);
-	private size = 36;
+	protected ray = new THREE.Raycaster();
+	protected buildings = new Map<string, THREE.Group>();
+	protected movers: Mover[] = [];
+	protected hovered: string | null = null;
+	protected t = 0;
+	protected zoom = 1.12; // starts a little closer, settles on load
+	protected zoomTarget = 1;
+	protected focus = new THREE.Vector3(-34, 0, -6);
+	protected baseFocus = new THREE.Vector3(-34, 0, -6);
+	protected size = 36;
 	open = new Set<string>();
+	/** the Mivo strolling in town, so a walking player can meet them */
+	strollers: { id: string; spr: THREE.Sprite }[] = [];
 
-	constructor(private canvas: HTMLCanvasElement) {
+	constructor(protected canvas: HTMLCanvasElement) {
 		this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
 		this.renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
 		this.renderer.shadowMap.enabled = true;
@@ -384,6 +386,7 @@ export class City {
 			const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex }));
 			spr.scale.set(s, (s * 214) / 224, 1);
 			this.scene.add(spr);
+			this.strollers.push({ id: id.split('-')[0], spr });
 			// each one strolls along a sidewalk, back and forth
 			const onZ = i % 2 === 0;
 			const road = onZ ? ROADS_Z[i % 2 === 0 ? (i / 2) % 2 : 0] : ROADS_X[i % 3];
@@ -413,7 +416,7 @@ export class City {
 	}
 
 	/** frame the whole town in a part of the screen: on the right on wide screens (the sky keeps the headline), at the bottom on phones */
-	private fit(aspect: number) {
+	protected fit(aspect: number) {
 		const wide = aspect > 1.2;
 		const [tx0, tx1, ty0, ty1] = wide ? [-0.1, 1.22, -1.12, 0.74] : [-1.15, 1.15, -1.1, 0.05];
 		this.zoom = this.zoomTarget = 1;
@@ -443,7 +446,7 @@ export class City {
 		this.applyCam(aspect);
 	}
 
-	private applyCam(aspect = (this.canvas.clientWidth || 1) / (this.canvas.clientHeight || 1)) {
+	protected applyCam(aspect = (this.canvas.clientWidth || 1) / (this.canvas.clientHeight || 1)) {
 		const s = this.size / this.zoom;
 		Object.assign(this.cam, { left: -s * aspect, right: s * aspect, top: s, bottom: -s });
 		this.cam.position.set(this.focus.x + 46, this.focus.y + 40, this.focus.z + 46);
