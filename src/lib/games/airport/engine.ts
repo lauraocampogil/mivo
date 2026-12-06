@@ -93,7 +93,7 @@ export class Airport {
 	planes: Plane[] = [];
 	pops: Pop[] = [];
 	time = 0;
-	duration = 180;
+	duration = 120;
 	runwayBy: number | null = null;
 	ev: Ev = { landed: 0, parked: 0, departed: 0, mistakes: 0, streak: 0, best: 0 };
 	score = 0;
@@ -158,7 +158,7 @@ export class Airport {
 		return [0, 1].find((w) => !this.planes.some((p) => p.wait === w && (p.state === 'landing' || p.state === 'waitGate')));
 	}
 	freeGate() {
-		return GATES.findIndex((_, g) => !this.planes.some((p) => p.gate === g && p.state !== 'gone'));
+		return GATES.findIndex((_, g) => this.gateFree(g));
 	}
 	gateFree(g: number) {
 		return !this.planes.some((p) => p.gate === g && p.state !== 'gone');
@@ -198,9 +198,9 @@ export class Airport {
 			this.runwayBy = p.id;
 			const w = WAIT[wait];
 			p.path = [
-				{ x: 42, y: 7, z: RUNWAY.z, v: 15, lock: true },
-				{ x: 24, y: 0, z: RUNWAY.z, v: 13 },
-				{ x: EXIT_X + 4, y: 0, z: RUNWAY.z, v: 11 },
+				{ x: 36, y: 6, z: RUNWAY.z, v: 19, lock: true },
+				{ x: 24, y: 0, z: RUNWAY.z, v: 15 },
+				{ x: EXIT_X + 4, y: 0, z: RUNWAY.z, v: 13 },
 				{ x: EXIT_X, y: 0, z: RUNWAY.z - 3, v: 4, unlock: true },
 				{ x: EXIT_X, y: 0, z: WAIT[0].z, v: 4 },
 				...(wait === 1 ? [{ x: EXIT_X, y: 0, z: LANE_Z, v: 4 }, { x: w.x, y: 0, z: w.z, v: 4 }] : [])
@@ -210,33 +210,53 @@ export class Airport {
 			return 'ok';
 		}
 		if (p.state === 'ready') {
+			// ground control: push back and taxi to the holding point, then wait for the tower
 			p.state = 'taxiOut';
 			const gx = GATES[p.gate];
 			p.path = [
-				{ x: gx, y: 0, z: LANE_Z - 1.5, v: 1.6, back: true },
-				{ x: gx, y: 0, z: LANE_Z, v: 2 },
-				{ x: ENTRY_X, y: 0, z: LANE_Z, v: 4 },
-				{ x: ENTRY_X, y: 0, z: RUNWAY.z - 3.4, v: 3, hold: true },
-				{ x: ENTRY_X - 1, y: 0, z: RUNWAY.z, v: 2.5, lock: true },
-				{ x: -12, y: 0, z: RUNWAY.z, v: 12 },
-				{ x: -30, y: 7, z: RUNWAY.z, v: 14 },
-				{ x: -52, y: 15, z: RUNWAY.z, v: 16 }
+				{ x: gx, y: 0, z: LANE_Z - 1.5, v: 1.8, back: true },
+				{ x: gx, y: 0, z: LANE_Z, v: 2.2 },
+				{ x: ENTRY_X, y: 0, z: LANE_Z, v: 5 },
+				{ x: ENTRY_X, y: 0, z: RUNWAY.z - 3.4, v: 3.5 }
 			];
 			p.seg = 0;
+			p.gate = -1;
 			this.say('s_taxi', { call: p.call });
+			return 'ok';
+		}
+		if (p.state === 'holdShort') {
+			// tower: cleared for take-off, only if the runway is free
+			if (!this.runwayFree) {
+				this.gain(p, SCORE.busy, 'b_busy_dep', { call: p.call });
+				return 'busy';
+			}
+			p.state = 'takeoff';
+			this.runwayBy = p.id;
+			p.path = [
+				{ x: ENTRY_X - 1, y: 0, z: RUNWAY.z, v: 3 },
+				{ x: -12, y: 0, z: RUNWAY.z, v: 13 },
+				{ x: -30, y: 7, z: RUNWAY.z, v: 15 },
+				{ x: -52, y: 15, z: RUNWAY.z, v: 17 }
+			];
+			p.seg = 0;
+			p.patience = p.patienceMax = 0;
+			this.say('s_takeoff', { call: p.call });
 			return 'ok';
 		}
 		return 'no';
 	}
 
-	toGate(p: Plane, g: number): 'ok' | 'taken' | 'no' {
+	toGate(p: Plane, g: number): 'ok' | 'taken' | 'wrong' | 'no' {
 		if (p.state !== 'waitGate') return 'no';
-		if (!this.gateFree(g)) {
-			this.say('b_gate', { call: p.call }, 'boss');
+		if (p.gate < 0) {
+			this.say('b_nogate', { call: p.call }, 'boss');
 			return 'taken';
 		}
+		if (g !== p.gate) {
+			this.say('b_wrong_gate', { call: p.call, gate: p.gate + 1 }, 'boss');
+			return 'wrong';
+		}
 		p.state = 'taxiIn';
-		p.gate = g;
 		const gx = GATES[g];
 		p.path = [
 			...(p.wait === 0 ? [{ x: EXIT_X, y: 0, z: LANE_Z, v: 4 }] : []),
@@ -257,9 +277,9 @@ export class Airport {
 
 		// traffic grows during the shift
 		this.nextArrival -= dt;
-		if (this.nextArrival <= 0 && this.time < this.duration - 25) {
+		if (this.nextArrival <= 0 && this.time < this.duration - 20) {
 			this.arrive();
-			this.nextArrival = Math.max(9, 20 - this.time / 12) + Math.random() * 4;
+			this.nextArrival = Math.max(8, 16 - this.time / 10) + Math.random() * 3;
 		}
 
 		for (const p of this.planes) {
@@ -297,7 +317,22 @@ export class Airport {
 				}
 				continue;
 			}
-			if (p.state === 'waitGate' || p.state === 'gone') continue;
+			if (p.state === 'waitGate') {
+				if (p.gate < 0) {
+					const g = this.freeGate();
+					if (g >= 0) p.gate = g;
+				}
+				continue;
+			}
+			if (p.state === 'holdShort') {
+				p.patience -= dt;
+				if (p.patience <= 0 && !p.late) {
+					p.late = true;
+					this.gain(p, SCORE.late, 'b_late', { call: p.call });
+				}
+				continue;
+			}
+			if (p.state === 'gone') continue;
 			this.follow(p, dt);
 		}
 		this.planes = this.planes.filter((p) => p.state !== 'gone');
@@ -308,25 +343,6 @@ export class Airport {
 	private follow(p: Plane, dt: number) {
 		const target = p.path[p.seg];
 		if (!target) return this.arrived(p);
-		if (target.lock && p.state === 'taxiOut') {
-			// waiting at the holding point until the runway is free
-			if (!this.runwayFree) {
-				p.state = 'holdShort';
-				return;
-			}
-		}
-		if (p.state === 'holdShort') {
-			if (!this.runwayFree) return;
-			p.state = 'taxiOut';
-		}
-		if (target.lock && this.runwayBy !== p.id) {
-			if (!this.runwayFree) return;
-			this.runwayBy = p.id;
-			if (p.state === 'taxiOut') {
-				p.state = 'takeoff';
-				this.say('s_takeoff', { call: p.call });
-			}
-		}
 		const dx = target.x - p.x;
 		const dy = target.y - p.y;
 		const dz = target.z - p.z;
@@ -359,6 +375,9 @@ export class Airport {
 		if (p.state === 'landing') {
 			p.state = 'waitGate';
 			if (this.runwayBy === p.id) this.runwayBy = null;
+			// the airport gives it a stand as soon as one is free
+			const g = this.freeGate();
+			p.gate = g;
 			this.ev.landed++;
 			this.gain(p, SCORE.land, 'g_landed', { call: p.call });
 		} else if (p.state === 'taxiIn') {
@@ -367,7 +386,12 @@ export class Airport {
 			p.yaw = Math.PI / 2;
 			this.ev.parked++;
 			this.gain(p, SCORE.park, 'g_parked', { call: p.call, gate: p.gate + 1 });
-		} else if (p.state === 'takeoff' || p.state === 'taxiOut') {
+		} else if (p.state === 'taxiOut') {
+			p.state = 'holdShort';
+			p.patienceMax = p.patience = 25;
+			p.late = false;
+			this.say('s_holdshort', { call: p.call });
+		} else if (p.state === 'takeoff') {
 			p.state = 'gone';
 			if (this.runwayBy === p.id) this.runwayBy = null;
 			this.ev.departed++;
@@ -377,10 +401,12 @@ export class Airport {
 
 	/** the single most useful thing to do now (for Mivo's tip) */
 	next(): { key: string; vars: Record<string, string | number>; id?: number } {
-		const wait = this.planes.find((p) => p.state === 'waitGate');
-		if (wait) return { key: 'n_gate', vars: { call: wait.call }, id: wait.id };
+		const hold = this.planes.find((p) => p.state === 'holdShort');
+		if (hold && this.runwayFree) return { key: 'n_cleared', vars: { call: hold.call }, id: hold.id };
+		const wait = this.planes.find((p) => p.state === 'waitGate' && p.gate >= 0);
+		if (wait) return { key: 'n_gate', vars: { call: wait.call, gate: wait.gate + 1 }, id: wait.id };
 		const ready = this.planes.find((p) => p.state === 'ready');
-		if (ready && this.runwayFree) return { key: 'n_depart', vars: { call: ready.call }, id: ready.id };
+		if (ready) return { key: 'n_depart', vars: { call: ready.call }, id: ready.id };
 		const sky = this.planes.filter((p) => p.state === 'holding').sort((a, b) => a.patience - b.patience)[0];
 		if (sky && this.runwayFree && this.freeWait() !== undefined) return { key: 'n_land', vars: { call: sky.call }, id: sky.id };
 		if (!this.runwayFree) return { key: 'n_busy', vars: {} };

@@ -220,14 +220,14 @@ export class World {
 		}
 		const sel = game.planes.find((p) => p.id === selectedId);
 		// the runway says if it's free; it pulses when it's the thing to click
-		const wantRunway = sel && (sel.state === 'holding' || sel.state === 'ready');
+		const wantRunway = sel && (sel.state === 'holding' || sel.state === 'ready' || sel.state === 'holdShort');
 		this.runwayGlow.material.color.setHex(game.runwayFree ? C.free : C.busy);
 		this.runwayGlow.material.opacity = wantRunway ? 0.45 + Math.sin(t * 6) * 0.15 : 0.28;
 		const wantGate = sel?.state === 'waitGate';
+		// only the stand the airport gave this plane lights up
 		this.gatePads.forEach((pad, g) => {
-			const free = game.gateFree(g);
-			pad.material.color.setHex(free ? C.free : C.busy);
-			pad.material.opacity = wantGate ? (free ? 0.5 + Math.sin(t * 6) * 0.15 : 0.25) : 0;
+			pad.material.color.setHex(C.free);
+			pad.material.opacity = wantGate && sel.gate === g ? 0.5 + Math.sin(t * 6) * 0.15 : 0;
 		});
 		this.ring.visible = !!sel;
 		if (sel) this.ring.position.set(sel.x, Math.max(0.2, sel.y + 0.2), sel.z);

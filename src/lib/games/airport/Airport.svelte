@@ -6,7 +6,7 @@
 	import type { Locale } from '#lib/data/professions.ts';
 	import Mivo, { type Mood } from '#lib/components/Mivo.svelte';
 	import { Airport, SCORE, GATES, GATE_Z, RUNWAY, type Plane, type State } from './engine.ts';
-	import { text, fill } from './text.ts';
+	import { text, fill, radio } from './text.ts';
 	import type { World } from './world.ts';
 
 	const locale = getLocale() as Locale;
@@ -20,6 +20,7 @@
 	let selectedId = $state<number | null>(null);
 	let mood = $state<Mood>('pensativo');
 	/** a message from the tower that overrides the tip for a moment */
+	let radioLine = $state('');
 	let flashMsg = $state<{ text: string; kind: 'boss' | 'good' | 'info'; until: number } | null>(null);
 	let snap = $state({ time: 0, score: 0, streak: 0, planes: [] as Plane[], runwayFree: true, ev: { landed: 0, parked: 0, departed: 0, mistakes: 0, streak: 0, best: 0 }, next: { key: 'n_calm', vars: {} } as { key: string; vars: Record<string, string | number>; id?: number } });
 
@@ -41,7 +42,11 @@
 	});
 
 	function say(key: string, vars: Record<string, string | number> = {}, kind: 'boss' | 'good' | 'info' = 'info') {
-		if (kind === 'info') return; // routine radio stays quiet: the tip says what matters
+		if (kind === 'info') {
+			// routine orders show as the real radio call, in English
+			if (radio[key]) radioLine = fill(radio[key], vars);
+			return;
+		}
 		flashMsg = { text: fill(t[key] ?? key, vars), kind, until: clock + (kind === 'boss' ? 4 : 2.2) };
 		mood = kind === 'boss' ? 'burlon' : 'contento';
 	}
@@ -53,6 +58,7 @@
 		copied = false;
 		selectedId = null;
 		flashMsg = null;
+		radioLine = '';
 		mood = 'pensativo';
 		if (!world) {
 			// Three.js only loads when the game starts
@@ -165,15 +171,18 @@
 	const selected = $derived(snap.planes.find((p) => p.id === selectedId) ?? null);
 	const sky = $derived(snap.planes.filter((p) => p.state === 'holding' || p.state === 'landing'));
 	const ground = $derived(snap.planes.filter((p) => p.state !== 'holding' && p.state !== 'landing'));
-	const actionable = (s: State) => s === 'holding' || s === 'waitGate' || s === 'ready';
+	const actionable = (s: State) => s === 'holding' || s === 'waitGate' || s === 'ready' || s === 'holdShort';
+	const status = (p: Plane) => (p.state === 'waitGate' ? (p.gate >= 0 ? fill(t.st_waitGate, { gate: p.gate + 1 }) : '…') : t[`st_${p.state}`]);
 
 	const tip = $derived.by(() => {
 		if (flashMsg) return { text: flashMsg.text, kind: flashMsg.kind };
 		if (selected) {
 			const v = { call: selected.call };
 			if (selected.state === 'holding') return { text: snap.runwayFree ? fill(t.sel_holding, v) : t.sel_holding_busy, kind: 'info' as const };
-			if (selected.state === 'waitGate') return { text: fill(t.sel_waitGate, v), kind: 'info' as const };
-			if (selected.state === 'ready') return { text: snap.runwayFree ? fill(t.sel_ready, v) : t.sel_holding_busy, kind: 'info' as const };
+			if (selected.state === 'waitGate')
+				return { text: selected.gate >= 0 ? fill(t.sel_waitGate, { ...v, gate: selected.gate + 1 }) : fill(t.sel_waitGate_none, v), kind: 'info' as const };
+			if (selected.state === 'ready') return { text: fill(t.sel_ready, v), kind: 'info' as const };
+			if (selected.state === 'holdShort') return { text: snap.runwayFree ? fill(t.sel_holdShort, v) : t.sel_holding_busy, kind: 'info' as const };
 			if (selected.state === 'boarding') return { text: fill(t.sel_boarding, v), kind: 'info' as const };
 			return { text: fill(t.sel_moving, v), kind: 'info' as const };
 		}
@@ -225,8 +234,8 @@
 				{@const hinted = p.id === hintId}
 				<button type="button" tabindex="-1" onclick={() => act({ kind: 'plane', id: p.id })} data-id={p.id} class="tag pointer-events-auto absolute left-0 top-0 {sel ? 'sel' : hinted ? 'hint' : ''} {actionable(p.state) ? '' : 'calm'}">
 					<span class="font-bold">{p.call}</span>
-					<span class="opacity-80">· {t[`st_${p.state}`]}</span>
-					{#if p.state === 'holding' || p.state === 'ready'}
+					<span class="opacity-80">· {status(p)}</span>
+					{#if p.state === 'holding' || p.state === 'ready' || p.state === 'holdShort'}
 						<span class="bar"><span style="width:{patiencePct(p) * 100}%;background:{patiencePct(p) < 0.3 ? '#FF3D4F' : '#34D17A'}"></span></span>
 					{/if}
 				</button>
@@ -240,7 +249,7 @@
 		<a href={href('/')} class="font-name text-[28px] leading-none text-white drop-shadow-[0_3px_0_rgba(22,19,31,.3)]">mivo</a>
 		{#if phase !== 'intro'}
 			<div class="ml-auto flex items-center gap-2">
-				<span class="pill">⏱ {mmss(Math.max(0, 180 - snap.time))}</span>
+				<span class="pill">⏱ {mmss(Math.max(0, 120 - snap.time))}</span>
 				<span class="pill bg-sun!">★ {snap.score}</span>
 				{#if snap.streak >= 3}<span class="pill streak">🔥 x1,5</span>{/if}
 				{#if phase === 'play'}<button type="button" onclick={() => (paused = !paused)} class="pill">{paused ? `▶ ${t.resume}` : `❚❚ ${t.pause}`}</button>{/if}
@@ -258,7 +267,7 @@
 						<button type="button" onclick={() => act({ kind: 'plane', id: p.id })} class="row {p.id === selectedId ? 'sel' : ''} {p.id === hintId ? 'hint' : ''}">
 							<span class="h-3 w-3 shrink-0 rounded-full ring-2 ring-ink-dark" style="background:#{p.color.toString(16).padStart(6, '0')}"></span>
 							<b>{p.call}</b>
-							<small class={actionable(p.state) ? 'font-bold opacity-100!' : ''}>{t[`st_${p.state}`]}</small>
+							<small class={actionable(p.state) ? 'font-bold opacity-100!' : ''}>{status(p)}</small>
 						</button>
 					{:else}
 						<p class="py-1 text-sm opacity-60">{empty}</p>
@@ -274,7 +283,10 @@
 		<!-- Mivo's tip -->
 		<div class="tip absolute bottom-4 left-4 flex max-w-[620px] items-center gap-4 rounded-[24px] p-4 pr-6 md:bottom-6 md:left-6 {tip.kind === 'boss' ? 'bg-[#FFE3E8]' : tip.kind === 'good' ? 'bg-[#E3F9EA]' : 'bg-white'}">
 			<span class="w-16 shrink-0"><Mivo {mood} size={64} float={false} /></span>
-			{#key tip.text}<p class="say text-lg font-bold leading-snug md:text-xl">{tip.text}</p>{/key}
+			<div class="flex flex-col gap-1">
+				{#key tip.text}<p class="say text-lg font-bold leading-snug md:text-xl">{tip.text}</p>{/key}
+				{#if radioLine}<p class="font-mono text-[13px] opacity-60">📻 {radioLine}</p>{/if}
+			</div>
 		</div>
 
 		{#if paused}
@@ -338,7 +350,7 @@
 				</div>
 				{#if copied}<p class="text-sm font-semibold" role="status">{t.copied}</p>{/if}
 				<div class="mt-2 rounded-2xl bg-paper p-4 text-left text-[14px] leading-relaxed">
-					<b>{t.real}</b> · {t.real_text}
+					<b>{t.real}</b> · {t.real_job} {t.real_text}
 					<a href={`${href('/metier/controleur-aerien')}#etudes`} class="mt-1 block font-bold underline underline-offset-4">{t.studies} →</a>
 				</div>
 			</div>
