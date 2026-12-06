@@ -34,7 +34,7 @@ export interface Plane {
 
 export const RUNWAY = { x: 430, y: 330, hdg: 250, len: 70, name: '25R' };
 /** the approach: arrivals coming from the east, aligned, low enough, get captured */
-export const ILS = { len: 230, halfAngle: 9, maxAlt: 3, alignTol: 40 };
+export const ILS = { len: 230, halfAngle: 12, maxAlt: 3, alignTol: 45 };
 
 export const FIXES: Record<string, { x: number; y: number }> = {
 	NIK: { x: 640, y: 18 },
@@ -60,6 +60,21 @@ export function threshold() {
 	return { x: RUNWAY.x + (Math.sin(back) * RUNWAY.len) / 2, y: RUNWAY.y - (Math.cos(back) * RUNWAY.len) / 2 };
 }
 
+/** the mouth of the funnel: where arrivals should be sent first */
+export function entry() {
+	const th = threshold();
+	const back = rad(RUNWAY.hdg + 180);
+	return { x: th.x + Math.sin(back) * (ILS.len - 40), y: th.y - Math.cos(back) * (ILS.len - 40) };
+}
+
+export interface Pop {
+	x: number;
+	y: number;
+	text: string;
+	good: boolean;
+	t: number;
+}
+
 export interface Events {
 	landed: number;
 	exited: number;
@@ -79,12 +94,27 @@ export class Game {
 	ev: Events = { landed: 0, exited: 0, wrongExit: 0, goArounds: 0, incidents: 0 };
 	freeze = 0;
 	over = false;
+	/** off during the tutorial: planes are added by hand */
+	autoSpawn = true;
+	/** heading orders given so far (the tutorial waits for one) */
+	orders = 0;
+	pops: Pop[] = [];
 	maxIncidents = 3;
 	constructor(private say: Say) {}
 
 	get score() {
 		const e = this.ev;
 		return Math.max(0, e.landed * 100 + e.exited * 100 - e.wrongExit * 40 - e.goArounds * 30 - e.incidents * 150);
+	}
+
+	private pop(x: number, y: number, text: string, good: boolean) {
+		this.pops.push({ x: Math.min(W - 50, Math.max(30, x)), y: Math.min(H - 20, Math.max(30, y)), text, good, t: this.time });
+	}
+
+	add(p: Omit<Plane, 'id' | 'trail' | 'conflict' | 'onIls' | 'direct' | 'targetHdg' | 'targetAlt' | 'call'> & { call?: string }) {
+		const plane: Plane = { ...p, id: ++this.seq, call: p.call ?? this.callsign(), targetHdg: p.hdg, targetAlt: p.alt, onIls: false, direct: false, trail: [], conflict: 0 };
+		this.planes.push(plane);
+		return plane;
 	}
 
 	private callsign() {
@@ -117,6 +147,7 @@ export class Game {
 	heading(p: Plane, x: number, y: number) {
 		if (p.onIls) return;
 		p.direct = false;
+		this.orders++;
 		p.targetHdg = Math.round(bearing(p.x, p.y, x, y) / 5) * 5;
 		this.say('pilot', 'p_hdg', { call: p.call, hdg: String(p.targetHdg || 360).padStart(3, '0') });
 	}
@@ -142,10 +173,11 @@ export class Game {
 			return;
 		}
 		this.time += dt;
+		this.pops = this.pops.filter((q) => this.time - q.t < 1.6);
 		// more traffic as the shift goes on
 		this.next -= dt;
-		const busy = Math.min(7, 3 + Math.floor(this.time / 35));
-		if (this.next <= 0 && this.planes.length < busy) {
+		const busy = Math.min(6, 2 + Math.floor(this.time / 30));
+		if (this.autoSpawn && this.next <= 0 && this.planes.length < busy) {
 			this.spawn();
 			this.next = Math.max(6, 13 - this.time / 18) + Math.random() * 3;
 		}
@@ -180,7 +212,7 @@ export class Game {
 				const onAxis = Math.abs(diff(fromTh, norm(RUNWAY.hdg + 180))) < ILS.halfAngle;
 				const aligned = Math.abs(diff(p.hdg, RUNWAY.hdg)) < ILS.alignTol;
 				if (dist < ILS.len && onAxis && aligned) {
-					if (p.alt <= ILS.maxAlt + 0.15) {
+					if (p.alt <= ILS.maxAlt + 0.5) {
 						p.onIls = true;
 						this.say('pilot', 'p_ils', { call: p.call });
 					}
@@ -192,6 +224,7 @@ export class Game {
 		for (const p of [...this.planes]) {
 			if (p.onIls && Math.hypot(p.x - th.x, p.y - th.y) < 6) {
 				this.ev.landed++;
+				this.pop(p.x, p.y - 20, '+100', true);
 				this.remove(p);
 				this.say('info', 'i_landed', { call: p.call });
 				continue;
@@ -199,6 +232,7 @@ export class Game {
 			if (p.kind === 'arr' && !p.onIls && p.alt > ILS.maxAlt + 0.2 && Math.hypot(p.x - th.x, p.y - th.y) < 26) {
 				// over the runway, too high: go around and come back
 				this.ev.goArounds++;
+				this.pop(p.x, p.y - 20, '−30', false);
 				p.targetAlt = 5;
 				p.targetHdg = norm(RUNWAY.hdg - 90);
 				p.direct = false;
@@ -211,13 +245,16 @@ export class Game {
 					const good = Math.hypot(p.x - f.x, p.y - f.y) < 90 && p.alt >= EXIT_ALT - 0.2;
 					if (good) {
 						this.ev.exited++;
+						this.pop(p.x, p.y, '+100', true);
 						this.say('info', 'i_exit', { call: p.call, exit: p.exit });
 					} else {
 						this.ev.wrongExit++;
+						this.pop(p.x, p.y, '−40', false);
 						this.say('boss', 'b_wrong_exit', { call: p.call, exit: p.exit, alt: EXIT_ALT * 1000 });
 					}
 				} else {
 					this.ev.wrongExit++;
+					this.pop(p.x, p.y, '−40', false);
 					this.say('boss', 'b_left', { call: p.call });
 				}
 				this.remove(p);
@@ -242,12 +279,13 @@ export class Game {
 			}
 		}
 
-		if (this.time >= this.duration && !this.planes.some((p) => p.onIls)) this.over = true;
+		if (this.autoSpawn && this.time >= this.duration && !this.planes.some((p) => p.onIls)) this.over = true;
 	}
 
 	private breach(a: Plane, b: Plane) {
 		this.ev.incidents++;
 		this.freeze = 2.2;
+		this.pop((a.x + b.x) / 2, (a.y + b.y) / 2 - 24, '−150', false);
 		// the instructor separates them: one climbs, one turns away
 		const up = a.onIls ? b : a;
 		up.onIls = false;

@@ -15,6 +15,8 @@
 	const href = (path: string) => resolve(localizeHref(path) as Path);
 	const current = $derived(deLocalizeHref(page.url.pathname));
 	const isHome = $derived(current === '/' || current === '');
+	/** games take the whole screen: no site header, footer or bottom menu */
+	const isGame = $derived(current.startsWith('/jouer/'));
 	const links = [
 		{ path: '/jeu', label: m.nav_daily },
 		{ path: '/descubrir', label: m.nav_jobs },
@@ -42,6 +44,7 @@
 {/snippet}
 
 <div class="flex min-h-dvh flex-col">
+	{#if !isGame}
 	<header class="wrap flex items-center gap-6 py-6 md:py-8">
 		<a href={href('/')} class="font-name text-[30px] leading-none">mivo</a>
 
@@ -75,11 +78,13 @@
 			{/if}
 		</div>
 	</header>
+	{/if}
 
-	<main class="flex flex-1 flex-col {isHome ? '' : 'wrap pb-24 pt-4 lg:pb-16'}">
+	<main class="flex flex-1 flex-col {isGame ? '' : isHome ? '' : 'wrap pb-24 pt-4 lg:pb-16'}">
 		{@render children()}
 	</main>
 
+	{#if !isGame}
 	<footer class="relative mt-24 px-3 pb-24 md:px-6 lg:pb-6">
 		<div class="pointer-events-none absolute inset-x-0 -top-16 mx-auto flex max-w-[1232px] justify-between px-10 md:px-24" aria-hidden="true">
 			<span class="sticker peek w-20 -rotate-12 md:w-28">{@html stickerSvg('lumi', 'Lumi')}</span>
@@ -127,4 +132,5 @@
 			<a href={href(link.path)} class="rounded-full px-3 py-2 {active(link.path) ? 'bg-[#EEF0FF]' : ''}" aria-current={active(link.path) ? 'page' : undefined}>{link.label()}</a>
 		{/each}
 	</nav>
+	{/if}
 </div>
