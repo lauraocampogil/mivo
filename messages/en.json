@@ -249,5 +249,16 @@
 	"school_kind_employer": "Employer training",
 	"school_site": "Website",
 	"school_check": "Check entry requirements and dates on the school’s website. The list keeps growing.",
-	"school_path": "The path"
+	"school_path": "The path",
+	"save_title": "Keep your card",
+	"save_text": "Get your Mivo, jobs and simulations back on any device. Optional.",
+	"save_google": "Continue with Google",
+	"save_email_ph": "your@email.com",
+	"save_link": "Get a link",
+	"save_link_sent": "Sent! Open the link in your email to save your card.",
+	"save_privacy": "Just your email and progress. Never ads, never sold.",
+	"save_done_title": "Card saved",
+	"save_done_text": "Signed in as {email}. Everything is synced.",
+	"save_signout": "Sign out",
+	"save_mailed": "Your result is on its way to your inbox."
 }

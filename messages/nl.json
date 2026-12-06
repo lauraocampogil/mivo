@@ -249,5 +249,16 @@
 	"school_kind_employer": "Opleiding door de werkgever",
 	"school_site": "Website",
 	"school_check": "Check de toelatingsvoorwaarden en data op de website van de school. De lijst wordt aangevuld.",
-	"school_path": "Het traject"
+	"school_path": "Het traject",
+	"save_title": "Bewaar je kaart",
+	"save_text": "Vind je Mivo, beroepen en simulaties terug op elk toestel. Optioneel.",
+	"save_google": "Doorgaan met Google",
+	"save_email_ph": "jouw@email.be",
+	"save_link": "Ontvang een link",
+	"save_link_sent": "Verstuurd! Open de link in je e-mail om je kaart te bewaren.",
+	"save_privacy": "Enkel je e-mail en je voortgang. Nooit reclame, nooit doorverkocht.",
+	"save_done_title": "Kaart bewaard",
+	"save_done_text": "Aangemeld met {email}. Alles is gesynchroniseerd.",
+	"save_signout": "Afmelden",
+	"save_mailed": "Je resultaat is naar je mailbox verstuurd."
 }

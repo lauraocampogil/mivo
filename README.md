@@ -29,3 +29,15 @@ npm run dev
 - [ ] Carte partageable (story Instagram / TikTok)
 - [ ] Compte optionnel (Google / Apple) avec Supabase
 - [ ] Page écoles + liste d'attente écoles
+
+## Comptes (optionnel) : Supabase
+
+Sans configuration, Mivo marche sans compte. Pour activer « Garde ta carte » (Google + lien par email) :
+
+1. Crée un projet sur supabase.com.
+2. SQL Editor → colle et lance `supabase/migrations/001_cartes.sql`.
+3. Authentication → Providers → active **Email** et **Google** (client ID / secret depuis Google Cloud Console, URL de redirection = celle que Supabase affiche).
+4. Authentication → URL Configuration → ajoute l’URL du site (et `http://localhost:5173` pour le dev).
+5. Copie `.env.example` en `.env` et mets l’URL et la clé `anon` du projet (Settings → API).
+6. Résultat par email : crée une clé sur resend.com, puis
+   `supabase functions deploy send-result` et `supabase secrets set RESEND_API_KEY=... MAIL_FROM="Mivo <hello@ton-domaine>"`.

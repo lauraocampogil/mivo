@@ -11,6 +11,9 @@
 	import { stickerSvg, tint } from '#lib/creature.ts';
 	import { reveal } from '#lib/motion.ts';
 	import Words from '#lib/components/Words.svelte';
+	import SaveCard from '#lib/components/SaveCard.svelte';
+	import { account } from '#lib/state/account.svelte.ts';
+	import { accountsEnabled } from '#lib/supabase.ts';
 
 	const href = (path: string) => resolve(localizeHref(path) as Path);
 	const locale = getLocale() as Locale;
@@ -73,6 +76,17 @@
 			busy = false;
 		}
 	}
+	const emailResult = () =>
+		type
+			? account.emailResult({
+					locale,
+					name: type.name,
+					title: type.text[locale].title,
+					desc: type.text[locale].desc,
+					jobs: topJobs.map((p) => p.text[locale].name),
+					link: location.origin
+				})
+			: Promise.resolve(false);
 	const mailto = $derived(
 		type
 			? `mailto:?subject=${encodeURIComponent(`Mivo : ${type.name}`)}&body=${encodeURIComponent(`${m.type_kicker()} ${type.name} — ${type.text[locale].title}\n\n${type.text[locale].desc}\n\n${location.href}`)}`
@@ -94,7 +108,7 @@
 			<p class="max-w-lg text-lg leading-relaxed text-[#3d3a45]">{type.text[locale].desc}</p>
 			<div class="mt-2 flex flex-wrap items-center gap-3">
 				<button type="button" onclick={share} disabled={busy} class="btn-primary rounded-full px-5 py-3 text-[15px] font-bold disabled:opacity-50">{m.share_btn()}</button>
-				<a href={mailto} class="btn-secondary rounded-full px-5 py-3 text-[15px] font-bold">{m.res_email()}</a>
+				{#if !accountsEnabled}<a href={mailto} class="btn-secondary rounded-full px-5 py-3 text-[15px] font-bold">{m.res_email()}</a>{/if}
 			</div>
 			{#if status}<p class="text-sm font-semibold" role="status">{status}</p>{/if}
 		</div>
@@ -144,6 +158,8 @@
 			<a href={href('/test')} class="text-[15px] font-semibold text-muted underline underline-offset-4">{m.res_redo()}</a>
 		</div>
 	</section>
+
+	{#if accountsEnabled}<section class="mt-6"><SaveCard onEmailResult={emailResult} /></section>{/if}
 
 	{#if liked.length || simsDone.length}
 		<section class="mt-6 grid gap-6 md:grid-cols-2">

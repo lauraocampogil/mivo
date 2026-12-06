@@ -249,5 +249,16 @@
 	"school_kind_employer": "Formation par l’employeur",
 	"school_site": "Site de l’école",
 	"school_check": "Vérifie les conditions d’accès et les dates sur le site de l’école. Liste en cours d’enrichissement.",
-	"school_path": "Le parcours"
+	"school_path": "Le parcours",
+	"save_title": "Garde ta carte",
+	"save_text": "Retrouve ton Mivo, tes métiers et tes simulations sur n’importe quel appareil. Optionnel.",
+	"save_google": "Continuer avec Google",
+	"save_email_ph": "ton@email.be",
+	"save_link": "Recevoir un lien",
+	"save_link_sent": "C’est envoyé ! Ouvre le lien dans ton email pour sauvegarder ta carte.",
+	"save_privacy": "Juste ton email et ta progression. Jamais de pub, jamais revendu.",
+	"save_done_title": "Carte sauvegardée",
+	"save_done_text": "Connecté·e avec {email}. Tout est synchronisé.",
+	"save_signout": "Se déconnecter",
+	"save_mailed": "Ton résultat est parti dans ta boîte mail."
 }
