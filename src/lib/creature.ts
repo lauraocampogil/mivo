@@ -3,8 +3,12 @@
 import type { MivoType } from '#lib/data/types.ts';
 import { stickers, stickerColors, STICKER_VIEWBOX } from '#lib/stickers.ts';
 
+/** small per-character delay so a row of Mivo never blinks in sync */
+const delay = (id: string) => ([...id].reduce((n, ch) => n + ch.charCodeAt(0), 0) % 37) / 10;
+
 export function stickerSvg(id: string, label = 'Mivo'): string {
-	return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${STICKER_VIEWBOX}" width="224" height="214" role="img" aria-label="${label}">${stickers[id] ?? ''}</svg>`;
+	const who = id.split('-')[0];
+	return `<svg xmlns="http://www.w3.org/2000/svg" class="mv mv-${who}" style="--d:${delay(id)}s" viewBox="${STICKER_VIEWBOX}" width="224" height="214" role="img" aria-label="${label}">${stickers[id] ?? ''}</svg>`;
 }
 
 /** Full SVG markup for a Mivo type. */

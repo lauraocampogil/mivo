@@ -142,3 +142,225 @@ h2,
 	border: 1px solid var(--line);
 	color: var(--fg);
 }
+
+/* ---------- Mivo personality: idle animations ---------- */
+.mv * {
+	transform-box: fill-box;
+}
+.mv-body {
+	transform-origin: 50% 100%;
+	animation: mv-breathe 3.6s ease-in-out infinite;
+	animation-delay: calc(var(--d) * -1);
+}
+.mv-eye {
+	transform-origin: center;
+	animation: mv-blink 4.8s infinite;
+	animation-delay: var(--d);
+}
+.mv-wave-R {
+	transform-origin: 0% 100%;
+	animation: mv-wave-r 2.6s ease-in-out infinite;
+	animation-delay: var(--d);
+}
+.mv-wave-L {
+	transform-origin: 100% 100%;
+	animation: mv-wave-l 2.6s ease-in-out infinite;
+	animation-delay: var(--d);
+}
+.mv-twinkle {
+	transform-origin: center;
+	animation: mv-twinkle 2.2s ease-in-out infinite;
+}
+.mv-spark {
+	transform-origin: center;
+	animation: mv-spark 1.6s steps(1) infinite;
+}
+.mv-note {
+	animation: mv-note 2.8s ease-out infinite;
+}
+.mv-acc {
+	transform-origin: 50% 100%;
+}
+
+/* character quirks */
+.mv-zeno .mv-eye {
+	animation: mv-look 5s ease-in-out infinite;
+}
+.mv-mello .mv-body {
+	animation: mv-groove 1.2s ease-in-out infinite;
+}
+.mv-brik .mv-body {
+	animation: mv-stomp 3s ease-in-out infinite;
+}
+.mv-volt .mv-body {
+	animation: mv-buzz 2.4s ease-in-out infinite;
+}
+
+/* hover: a little jump, hats tip */
+.mv:hover .mv-body {
+	animation: mv-jump 520ms cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.mv:hover .mv-acc {
+	animation: mv-tip 520ms ease-in-out;
+}
+
+@keyframes mv-breathe {
+	0%,
+	100% {
+		transform: scale(1, 1);
+	}
+	50% {
+		transform: scale(1.02, 0.975);
+	}
+}
+@keyframes mv-blink {
+	0%,
+	92%,
+	100% {
+		transform: scaleY(1);
+	}
+	95% {
+		transform: scaleY(0.1);
+	}
+}
+@keyframes mv-wave-r {
+	0%,
+	60%,
+	100% {
+		transform: rotate(0);
+	}
+	70%,
+	90% {
+		transform: rotate(-16deg);
+	}
+	80% {
+		transform: rotate(10deg);
+	}
+}
+@keyframes mv-wave-l {
+	0%,
+	60%,
+	100% {
+		transform: rotate(0);
+	}
+	70%,
+	90% {
+		transform: rotate(16deg);
+	}
+	80% {
+		transform: rotate(-10deg);
+	}
+}
+@keyframes mv-twinkle {
+	0%,
+	100% {
+		transform: scale(1) rotate(0);
+	}
+	50% {
+		transform: scale(1.25) rotate(20deg);
+	}
+}
+@keyframes mv-spark {
+	0%,
+	100% {
+		opacity: 1;
+	}
+	33% {
+		opacity: 0;
+	}
+	66% {
+		opacity: 1;
+	}
+}
+@keyframes mv-note {
+	0% {
+		opacity: 0;
+		transform: translate(0, 6px);
+	}
+	30% {
+		opacity: 1;
+	}
+	100% {
+		opacity: 0;
+		transform: translate(6px, -22px);
+	}
+}
+@keyframes mv-look {
+	0%,
+	35%,
+	100% {
+		transform: translateX(0);
+	}
+	45%,
+	60% {
+		transform: translateX(-3px);
+	}
+	70%,
+	85% {
+		transform: translateX(3px);
+	}
+}
+@keyframes mv-groove {
+	0%,
+	100% {
+		transform: rotate(-2.5deg);
+	}
+	50% {
+		transform: rotate(2.5deg) translateY(-2px);
+	}
+}
+@keyframes mv-stomp {
+	0%,
+	80%,
+	100% {
+		transform: none;
+	}
+	85% {
+		transform: scale(1.05, 0.93);
+	}
+	92% {
+		transform: translateY(-6px);
+	}
+}
+@keyframes mv-buzz {
+	0%,
+	88%,
+	100% {
+		transform: none;
+	}
+	90% {
+		transform: translateX(-2px) rotate(-1deg);
+	}
+	93% {
+		transform: translateX(2px) rotate(1deg);
+	}
+	96% {
+		transform: translateX(-1px);
+	}
+}
+@keyframes mv-jump {
+	0% {
+		transform: scale(1, 1);
+	}
+	25% {
+		transform: scale(1.08, 0.9);
+	}
+	55% {
+		transform: translateY(-14px) scale(0.96, 1.05);
+	}
+	100% {
+		transform: none;
+	}
+}
+@keyframes mv-tip {
+	50% {
+		transform: rotate(-8deg) translateY(-4px);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.mv *,
+	.mv:hover * {
+		animation: none !important;
+	}
+}

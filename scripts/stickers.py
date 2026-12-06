@@ -8,7 +8,12 @@ def tint(h,a=0.3):
 
 # ---------- shared construction ----------
 def legs(a=76,b=110,y=174): return [f'M{a} {y} h14 v17 q0 3 -3 3 h-8 q-3 0 -3 -3 Z', f'M{b} {y} h14 v17 q0 3 -3 3 h-8 q-3 0 -3 -3 Z']
+WAVE={}
 def arm(side,x,y,pose='down'):
+    d=_arm(side,x,y,pose)
+    if pose=='wave': WAVE[d]=side
+    return d
+def _arm(side,x,y,pose):
     s=-1 if side=='L' else 1
     if pose=='down': return f'M{x} {y} C{x+12*s} {y+4} {x+16*s} {y+14} {x+12*s} {y+22}'
     if pose=='wave': return f'M{x} {y} C{x+14*s} {y-8} {x+18*s} {y-22} {x+12*s} {y-30}'
@@ -18,7 +23,7 @@ def eye(x,y,lid=.3,tilt=0,look=0):
     o=f'<clipPath id="{u}"><path d="M{x-11} {top+tilt} L{x+11} {top-tilt} L{x+11} {y+11} L{x-11} {y+11} Z"/></clipPath>'
     o+=f'<g clip-path="url(#{u})"><ellipse cx="{x+look}" cy="{y}" rx="7.2" ry="9" fill="{INK}"/><circle cx="{x+look-2}" cy="{max(top+4,y-3)}" r="2" fill="{W}"/></g>'
     if lid>0: o+=f'<path d="M{x-9} {top+tilt} L{x+9} {top-tilt}" stroke="{INK}" stroke-width="4.5" stroke-linecap="round"/>'
-    return o
+    return f'<g class="mv-eye">{o}</g>'
 def shut(x,y,up=False):
     q=y-6 if up else y+6
     return f'<path d="M{x-8} {y} Q{x} {q} {x+8} {y}" stroke="{INK}" stroke-width="4.5" stroke-linecap="round" fill="none"/>'
@@ -31,7 +36,7 @@ def star(cx,cy,r,fill):
     for i in range(10):
         a=-math.pi/2+i*math.pi/5; rr=r if i%2==0 else r*0.45
         pts.append(f'{cx+rr*math.cos(a):.1f} {cy+rr*math.sin(a):.1f}')
-    return f'<path d="M{" L".join(pts)} Z" fill="{fill}" stroke="{INK}" stroke-width="3" stroke-linejoin="round"/>'
+    return f'<path class="mv-twinkle" d="M{" L".join(pts)} Z" fill="{fill}" stroke="{INK}" stroke-width="3" stroke-linejoin="round"/>'
 def flower(cx,cy,r,amp,k=5,n=140):
     pts=[]
     for i in range(n):
@@ -101,18 +106,28 @@ CH=[
 ]
 def svg(c,s=220):
     parts=c['body']+[d for d,_ in c['acc']]
-    P=lambda ds,**a: ''.join(f'<path d="{d}" '+' '.join(f'{k.replace("_","-")}="{v}"' for k,v in a.items())+'/>' for d in ds)
+    def P(ds,**a):
+        out=''
+        for d in ds:
+            cls=f' class="mv-wave-{WAVE[d]}"' if d in WAVE else ''
+            out+=f'<path{cls} d="{d}" '+' '.join(f'{k.replace("_","-")}="{v}"' for k,v in a.items())+'/>'
+        return out
+    behind=[l for l in c['lines'] if l.count('C')==1 and ' C' in l and len(l)<60]
+    front=[l for l in c['lines'] if l not in behind]
     i =P(parts,fill=W,stroke=W,stroke_width=22,stroke_linejoin='round')
     i+=P(c['lines'],fill='none',stroke=W,stroke_width=24,stroke_linecap='round')
     i+=f'<g transform="translate(5 6)">'+P(parts,fill=c['dark'],stroke=c['dark'],stroke_width=5,stroke_linejoin='round')+'</g>'
-    i+=P([l for l in c['lines'] if not l.startswith('M7') and not l.startswith('M10') or 'C' in l and abs(1)],fill='none',stroke=INK,stroke_width=5,stroke_linecap='round') if False else ''
-    # arms behind body, other lines (glasses, antenna, headband) on top
-    behind=[l for l in c['lines'] if l.count('C')==1 and ' C' in l and len(l)<60]
-    front=[l for l in c['lines'] if l not in behind]
     i+=P(behind,fill='none',stroke=INK,stroke_width=5,stroke_linecap='round')
     i+=P(c['body'],fill=c['color'],stroke=INK,stroke_width=5,stroke_linejoin='round')
-    for d,f in c['acc']: i+=P([d],fill=f,stroke=INK,stroke_width=5,stroke_linejoin='round')
+    if c['acc']:
+        i+='<g class="mv-acc">'+''.join(P([d],fill=f,stroke=INK,stroke_width=5,stroke_linejoin='round') for d,f in c['acc'])+'</g>'
     i+=P(front,fill='none',stroke=INK,stroke_width=5,stroke_linecap='round')
-    i+=c['face']
+    i+=c['face']+c.get('extra','')
+    i=f'<g class="mv-body">{i}</g>'
     return f'<svg viewBox="-12 4 224 214" width="{s}" height="{round(s*214/224)}" aria-hidden="true" style="display:block;overflow:visible">{i}</svg>'
+for c in CH:
+    if c['id']=='volt':
+        c['extra']=''.join(f'<path class="mv-spark" style="animation-delay:{d}s" d="{p}" fill="#FFE14D" stroke="{INK}" stroke-width="3" stroke-linejoin="round"/>' for p,d in [('M40 52 L48 44 L46 54 L56 50 L46 62 L48 54 Z',0),('M160 58 L170 48 L167 60 L178 56 L166 70 L168 62 Z',0.6),('M150 22 L156 16 L155 24 L162 22 L154 32 L155 26 Z',1.1)])
+    if c['id']=='mello':
+        c['extra']=''.join(f'<g class="mv-note" style="animation-delay:{d}s"><path d="M{x} {y} v-16 l10 -3 v14" fill="none" stroke="{INK}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="{x-3}" cy="{y}" rx="4.5" ry="3.5" fill="{INK}"/><ellipse cx="{x+7}" cy="{y-3}" rx="4.5" ry="3.5" fill="{INK}"/></g>' for x,y,d in [(172,70,0),(30,64,1.4)])
 BY={c['id']:c for c in CH}
