@@ -8,6 +8,7 @@
 	import { professions, getProfession, type Locale, type Trait } from '#lib/data/professions.ts';
 	import { getSimulation } from '#lib/data/simulations.ts';
 	import { makeCard, shareCard } from '#lib/share.ts';
+	import { tint } from '#lib/creature.ts';
 
 	const href = (path: string) => resolve(localizeHref(path) as Path);
 	const locale = getLocale() as Locale;
@@ -61,12 +62,12 @@
 <section class="flex flex-col gap-8">
 	{#if type}
 		<div class="card grid overflow-hidden rounded-3xl md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-			<div class="flex items-center justify-center p-10" style="background: color-mix(in srgb, {type.color} 22%, #ffffff)">
+			<div class="flex items-center justify-center p-10" style="background: {tint(type.color, 0.35)}">
 				{#key type.id}<Creature {type} size={240} bounce />{/key}
 			</div>
 			<div class="flex flex-col gap-4 p-7 md:p-10">
 				<p class="font-semibold text-muted">{m.type_you_are()}</p>
-				<h1 class="text-6xl leading-none md:text-7xl">{type.name}</h1>
+				<h1 class="font-name! text-6xl leading-none md:text-8xl">{type.name}</h1>
 				<p class="text-xl font-semibold">{type.text[locale].title}</p>
 				<p class="leading-snug text-muted">{type.text[locale].desc}</p>
 				<div class="flex flex-col gap-2">
@@ -81,7 +82,7 @@
 					<button type="button" onclick={share} disabled={busy} class="btn-primary rounded-full px-5 py-2.5 text-base font-bold disabled:opacity-50">
 						{m.share_btn()}
 					</button>
-					<button type="button" onclick={() => progress.resetDeck()} class="text-sm font-semibold text-muted underline">{m.type_retry()}</button>
+					<button type="button" onclick={() => progress.restart()} class="text-sm font-semibold text-muted underline">{m.type_retry()}</button>
 				</div>
 				{#if status}<p class="text-sm font-semibold" role="status">{status}</p>{/if}
 			</div>
@@ -90,7 +91,7 @@
 		<div class="card flex flex-col items-start gap-4 rounded-3xl p-7 md:p-10">
 			<h1 class="text-4xl md:text-5xl">{m.map_title()}</h1>
 			<p class="text-lg text-muted">{m.type_need_more({ n: missing })}</p>
-			<a href={href('/descubrir')} class="btn-primary rounded-full px-5 py-2.5 text-base font-bold">{m.home_cta()}</a>
+			<a href={href(progress.quizDone ? '/descubrir' : '/test')} class="btn-primary rounded-full px-5 py-2.5 text-base font-bold">{m.nav_cta()}</a>
 		</div>
 	{/if}
 
@@ -103,7 +104,7 @@
 						<div class="flex justify-between text-base font-semibold">
 							<span>{t.label()}</span><span>{scores[t.key]}%</span>
 						</div>
-						<div class="h-3 overflow-hidden rounded-full bg-paper">
+						<div class="h-3 overflow-hidden rounded-full bg-[#F4F2EE]">
 							<div class="h-full rounded-full bg-sun" style="width: {scores[t.key]}%"></div>
 						</div>
 					</div>
@@ -116,7 +117,7 @@
 					<ul class="flex flex-col gap-2">
 						{#each liked as p (p.id)}
 							{@const sim = getSimulation(p.id)}
-							<li class="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-paper px-4 py-3">
+							<li class="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#F4F2EE] px-4 py-3">
 								<span class="flex flex-col">
 									<span class="font-semibold">{p.text[locale].name}</span>
 									<span class="text-sm text-muted">{p.text[locale].studies}</span>
@@ -142,7 +143,7 @@
 								<h3 class="text-lg font-semibold">{getProfession(sim.professionId)?.text[locale].name}</h3>
 								<div class="grid gap-2 sm:grid-cols-3">
 									{#each sim.parts as part (part.id)}
-										<div class="rounded-2xl bg-paper px-4 py-3">
+										<div class="rounded-2xl bg-[#F4F2EE] px-4 py-3">
 											<p class="text-sm text-muted">{part.label[locale]}</p>
 											<p class="font-semibold">{ratings[part.id] ? ratingLabel[ratings[part.id]]() : '—'}</p>
 										</div>

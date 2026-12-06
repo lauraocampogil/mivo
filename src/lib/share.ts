@@ -1,5 +1,5 @@
 // Carte « Story » 1080×1920 du Mivo, pour Instagram / TikTok / WhatsApp.
-import { creatureSvg } from '#lib/creature.ts';
+import { creatureSvg, tint } from '#lib/creature.ts';
 import type { MivoType } from '#lib/data/types.ts';
 
 interface CardText {
@@ -39,7 +39,7 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): st
 
 export async function makeCard(type: MivoType, text: CardText): Promise<Blob> {
 	const root = getComputedStyle(document.documentElement);
-	const display = root.getPropertyValue('--font-display').trim() || 'sans-serif';
+	const display = root.getPropertyValue('--font-name').trim() || 'sans-serif';
 	const sans = root.getPropertyValue('--font-sans').trim() || 'sans-serif';
 	await document.fonts.ready;
 
@@ -48,19 +48,14 @@ export async function makeCard(type: MivoType, text: CardText): Promise<Blob> {
 	canvas.height = H;
 	const ctx = canvas.getContext('2d')!;
 
-	ctx.fillStyle = type.color;
+	ctx.fillStyle = tint(type.color, 0.45);
 	ctx.fillRect(0, 0, W, H);
-	// soft light circle behind the creature
-	ctx.fillStyle = 'rgba(255,255,255,0.9)';
-	ctx.beginPath();
-	ctx.arc(W / 2, 760, 400, 0, Math.PI * 2);
-	ctx.fill();
 
 	const svg = new Blob([creatureSvg(type)], { type: 'image/svg+xml' });
 	const url = URL.createObjectURL(svg);
 	try {
 		const img = await loadImage(url);
-		ctx.drawImage(img, W / 2 - 330, 430, 660, 660);
+		ctx.drawImage(img, W / 2 - 340, 440, 680, 650);
 	} finally {
 		URL.revokeObjectURL(url);
 	}
@@ -86,7 +81,7 @@ export async function makeCard(type: MivoType, text: CardText): Promise<Blob> {
 	ctx.font = `700 46px ${sans}`;
 	for (const job of text.jobs.slice(0, 3)) {
 		const w = Math.min(ctx.measureText(job).width + 80, 960);
-		ctx.fillStyle = 'rgba(255,255,255,0.9)';
+		ctx.fillStyle = '#ffffff';
 		ctx.beginPath();
 		ctx.roundRect(W / 2 - w / 2, y - 52, w, 76, 38);
 		ctx.fill();

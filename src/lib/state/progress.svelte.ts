@@ -1,4 +1,4 @@
-import { professions, type Trait } from '#lib/data/professions.ts';
+import { professions, type Trait, type Profession } from '#lib/data/professions.ts';
 import { typeFromScores } from '#lib/data/types.ts';
 
 export const LIKES_FOR_TYPE = 3;
@@ -9,6 +9,8 @@ export const LIKES_FOR_TYPE = 3;
 export type Rating = 'love' | 'meh' | 'no';
 
 interface ProgressData {
+	/** mini-test answers, one per question (null = « je sais pas ») */
+	quiz: (Trait | null)[];
 	liked: string[];
 	skipped: string[];
 	/** simulation id -> part id -> rating */
@@ -19,7 +21,7 @@ const KEY = 'mivo-progress-v2';
 const browser = typeof window !== 'undefined';
 
 function load(): ProgressData {
-	const fallback: ProgressData = { liked: [], skipped: [], sims: {} };
+	const fallback: ProgressData = { quiz: [], liked: [], skipped: [], sims: {} };
 	if (!browser) return fallback;
 	try {
 		const raw = localStorage.getItem(KEY);
@@ -46,9 +48,20 @@ class Progress {
 		}
 	}
 
-	get remaining() {
+	/** jobs not seen yet, best match with the mini-test first */
+	get remaining(): Profession[] {
 		const seen = new Set([...this.data.liked, ...this.data.skipped]);
-		return professions.filter((p) => !seen.has(p.id));
+		const picks = this.data.quiz.filter((t): t is Trait => !!t);
+		const match = (p: Profession) => p.traits.reduce((n, t) => n + picks.filter((q) => q === t).length, 0);
+		return professions.filter((p) => !seen.has(p.id)).sort((a, b) => match(b) - match(a));
+	}
+
+	answer(step: number, trait: Trait | null) {
+		this.data.quiz = [...this.data.quiz.slice(0, step), trait];
+	}
+
+	get quizDone() {
+		return this.data.quiz.length >= 4;
 	}
 
 	like(id: string) {
@@ -64,6 +77,11 @@ class Progress {
 		this.data.skipped = [];
 	}
 
+	restart() {
+		this.data.quiz = [];
+		this.resetDeck();
+	}
+
 	saveSim(simId: string, ratings: Record<string, Rating>) {
 		this.data.sims[simId] = ratings;
 	}
@@ -73,12 +91,12 @@ class Progress {
 		return this.data.liked.length >= LIKES_FOR_TYPE ? typeFromScores(this.traitScores) : null;
 	}
 
-	/** share of liked professions that carry each trait, 0-100 */
+	/** share of each trait across mini-test answers and liked jobs, 0-100 */
 	get traitScores(): Record<Trait, number> {
 		const liked = professions.filter((p) => this.data.liked.includes(p.id));
-		const total = liked.reduce((n, p) => n + p.traits.length, 0) || 1;
-		const score = (t: Trait) =>
-			Math.round((liked.filter((p) => p.traits.includes(t)).length / total) * 100);
+		const points: Trait[] = [...this.data.quiz.filter((t): t is Trait => !!t), ...liked.flatMap((p) => p.traits)];
+		const total = points.length || 1;
+		const score = (t: Trait) => Math.round((points.filter((x) => x === t).length / total) * 100);
 		return { people: score('people'), hands: score('hands'), ideas: score('ideas'), create: score('create') };
 	}
 }
