@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Flame, Lock } from '@lucide/svelte';
 	import type { Path } from '$app/types';
 	import { resolve } from '$app/paths';
 	import { localizeHref } from '#lib/paraglide/runtime.js';
@@ -33,7 +34,7 @@
 		<div class="flex flex-col gap-2">
 			<h2 class="text-3xl">{m.acc_title({ name })}</h2>
 			<p class="max-w-lg text-lg text-[#3d3a45]">{m.acc_sub()}</p>
-			<p class="font-bold">🔥 {bestText}</p>
+			<p class="flex items-center gap-2 font-bold"><Flame size={18} strokeWidth={2.5} class="text-[#FF6A2B]" fill="currentColor" />{bestText}</p>
 		</div>
 		<ul class="grid grid-cols-2 gap-3 sm:grid-cols-3">
 			{#each ITEMS as item (item.id)}
@@ -52,7 +53,7 @@
 							class="rounded-full px-4 py-1.5 text-sm font-bold {on ? 'btn-secondary' : 'btn-primary'}"
 						>{on ? m.acc_off() : m.acc_wear()}</button>
 					{:else}
-						<span class="text-sm font-semibold text-muted">🔒 {unlockText(item.days)}</span>
+						<span class="flex items-center gap-1 text-sm font-semibold text-muted"><Lock size={13} strokeWidth={2.5} />{unlockText(item.days)}</span>
 						<span class="h-1.5 w-full overflow-hidden rounded-full bg-line" aria-hidden="true">
 							<span class="block h-full rounded-full bg-[#FF6A2B]" style="width:{Math.min(100, (best / item.days) * 100)}%"></span>
 						</span>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Timer, Star, Flame, Play, Pause, Radio, PlaneLanding, PlaneTakeoff, SquareParking } from '@lucide/svelte';
 	import { onMount } from 'svelte';
 	import type { Path } from '$app/types';
 	import { resolve } from '$app/paths';
@@ -249,10 +250,10 @@
 		<a href={href('/')} class="font-name text-[28px] leading-none text-white drop-shadow-[0_3px_0_rgba(22,19,31,.3)]">mivo</a>
 		{#if phase !== 'intro'}
 			<div class="ml-auto flex items-center gap-2">
-				<span class="pill">⏱ {mmss(Math.max(0, 120 - snap.time))}</span>
-				<span class="pill bg-sun!">★ {snap.score}</span>
-				{#if snap.streak >= 3}<span class="pill streak">🔥 x1,5</span>{/if}
-				{#if phase === 'play'}<button type="button" onclick={() => (paused = !paused)} class="pill">{paused ? `▶ ${t.resume}` : `❚❚ ${t.pause}`}</button>{/if}
+				<span class="pill"><Timer size={16} strokeWidth={2.5} />{mmss(Math.max(0, 120 - snap.time))}</span>
+				<span class="pill bg-sun!"><Star size={16} strokeWidth={2.5} fill="currentColor" />{snap.score}</span>
+				{#if snap.streak >= 3}<span class="pill streak"><Flame size={16} strokeWidth={2.5} fill="currentColor" />x1,5</span>{/if}
+				{#if phase === 'play'}<button type="button" onclick={() => (paused = !paused)} class="pill">{#if paused}<Play size={15} strokeWidth={2.5} fill="currentColor" />{t.resume}{:else}<Pause size={15} strokeWidth={2.5} fill="currentColor" />{t.pause}{/if}</button>{/if}
 			</div>
 		{/if}
 	</div>
@@ -285,12 +286,12 @@
 			<span class="w-16 shrink-0"><Mivo {mood} size={64} float={false} /></span>
 			<div class="flex flex-col gap-1">
 				{#key tip.text}<p class="say text-lg font-bold leading-snug md:text-xl">{tip.text}</p>{/key}
-				{#if radioLine}<p class="font-mono text-[13px] opacity-60">📻 {radioLine}</p>{/if}
+				{#if radioLine}<p class="flex items-center gap-1.5 font-mono text-[13px] opacity-60"><Radio size={14} />{radioLine}</p>{/if}
 			</div>
 		</div>
 
 		{#if paused}
-			<button type="button" onclick={() => (paused = false)} class="absolute inset-0 grid place-items-center bg-[#16131F]/40 font-display text-5xl text-white">▶ {t.resume}</button>
+			<button type="button" onclick={() => (paused = false)} class="absolute inset-0 grid place-items-center bg-[#16131F]/40 font-display text-5xl text-white"><span class="flex items-center gap-4"><Play size={44} fill="currentColor" />{t.resume}</span></button>
 		{/if}
 		{#if loading}
 			<div class="absolute inset-0 grid place-items-center bg-[#9FD3F0] text-2xl font-bold">{t.loading}</div>
@@ -305,9 +306,9 @@
 					<h1 class="text-5xl leading-[1.02] md:text-7xl">{t.title}</h1>
 					<p class="max-w-xl text-lg leading-relaxed opacity-90 md:text-xl">{t.intro}</p>
 					<ol class="grid gap-3 sm:grid-cols-3">
-						{#each [[t.step_1, t.step_1_s, '🛬'], [t.step_2, t.step_2_s, '🅿️'], [t.step_3, t.step_3_s, '🛫']] as [h, s, icon], i (h)}
+						{#each [[t.step_1, t.step_1_s, PlaneLanding], [t.step_2, t.step_2_s, SquareParking], [t.step_3, t.step_3_s, PlaneTakeoff]] as const as [h, s, Icon], i (h)}
 							<li class="flex flex-col gap-1 rounded-[20px] bg-white/12 p-4">
-								<span class="text-3xl">{icon}</span>
+								<Icon size={30} strokeWidth={2.2} />
 								<b class="text-lg">{i + 1}. {h}</b>
 								<span class="text-[15px] leading-snug opacity-90">{s}</span>
 							</li>
@@ -360,6 +361,9 @@
 
 <style>
 	.pill {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
 		background: rgba(255, 255, 255, 0.94);
 		color: #16131f;
 		border-radius: 999px;

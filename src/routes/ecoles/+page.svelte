@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Timer } from '@lucide/svelte';
 	import { joinWaitlist } from '#lib/waitlist.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { stickerSvg } from '#lib/creature.ts';
@@ -53,7 +54,7 @@
 		<div class="board rounded-[28px] border-[6px] border-ink-dark bg-white p-6 text-ink-dark shadow-2xl md:p-8">
 			<div class="flex items-center justify-between">
 				<span class="font-name text-3xl text-blue">mivo <span class="font-sans text-base font-bold text-ink-dark">Live</span></span>
-				<span class="rounded-full bg-sun px-4 py-1.5 text-sm font-bold">⏱ 0:12</span>
+				<span class="flex items-center gap-1.5 rounded-full bg-sun px-4 py-1.5 text-sm font-bold"><Timer size={15} strokeWidth={2.5} />0:12</span>
 			</div>
 			<p class="mt-5 text-sm font-semibold text-muted">{m.live_join()}</p>
 			<p class="font-display text-5xl tracking-[0.15em] md:text-6xl">482 913</p>

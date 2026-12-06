@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Gamepad2 } from '@lucide/svelte';
 	import type { Path } from '$app/types';
 	import { resolve } from '$app/paths';
 	import { localizeHref, getLocale } from '#lib/paraglide/runtime.js';
@@ -57,7 +58,7 @@
 				<p class="leading-snug text-muted">{p.text[locale].tagline}</p>
 				<div class="mt-auto flex flex-wrap items-center gap-2 pt-2 text-sm">
 					{#each p.traits as t (t)}<span class="tag rounded-full px-2.5 py-1">{traitLabel[t]()}</span>{/each}
-					{#if sim}<span class="rounded-full bg-sun px-2.5 py-1 font-bold">⏱ {m.jobs_has_sim()}</span>{/if}
+					{#if sim}<span class="inline-flex items-center gap-1 rounded-full bg-sun px-2.5 py-1 font-bold"><Gamepad2 size={13} strokeWidth={2.5} />{m.jobs_has_sim()}</span>{/if}
 				</div>
 				<a href={href(`/metier/${p.id}`)} class="font-bold underline-offset-4 after:absolute after:inset-0 group-hover:underline">{m.job_open()} →</a>
 			</li>

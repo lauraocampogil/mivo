@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Gamepad2 } from '@lucide/svelte';
 	import type { Path } from '$app/types';
 	import { resolve } from '$app/paths';
 	import { localizeHref, getLocale } from '#lib/paraglide/runtime.js';
@@ -48,7 +49,7 @@
 			<h1 class="text-5xl leading-none md:text-[72px]"><Words text={t.name} /></h1>
 			<p class="max-w-2xl text-xl leading-relaxed opacity-90">{t.tagline}</p>
 			<div class="flex flex-wrap gap-3 pt-2">
-				{#if sim}<a href={href(playPath(p.id) ?? `/simulacion/${sim.id}`)} class="btn-primary rounded-full px-6 py-3 text-base font-bold">⏱ {m.job_try()}</a>{/if}
+				{#if sim}<a href={href(playPath(p.id) ?? `/simulacion/${sim.id}`)} class="btn-primary inline-flex items-center gap-2 rounded-full px-6 py-3 text-base font-bold"><Gamepad2 size={18} strokeWidth={2.5} />{m.job_try()}</a>{/if}
 				<a href="#etudes" class="rounded-full border-2 border-white/40 px-5 py-3 font-bold hover:border-white">{m.job_studies_title()} ↓</a>
 				<button type="button" onclick={toggle} aria-pressed={saved} class="rounded-full border-2 border-white/40 px-5 py-3 font-bold hover:border-white">{saved ? '♥ ' + m.jobs_saved() : '♡ ' + m.jobs_save()}</button>
 			</div>

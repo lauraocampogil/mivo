@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Timer } from '@lucide/svelte';
 	import type { Path } from '$app/types';
 	import { resolve } from '$app/paths';
 	import { localizeHref, getLocale } from '#lib/paraglide/runtime.js';
@@ -155,7 +156,7 @@
 			<div class="h-full rounded-full transition-all duration-500" style="width:{vital}%;background:{vitalColor}"></div>
 		</div>
 		{#if phase === 'play' && step?.timer}
-			<span class="timer rounded-full px-3 py-1 text-base font-bold tabular-nums {left <= 8 ? 'urgent' : ''}" aria-live="off">⏱ 0:{String(Math.max(0, left)).padStart(2, '0')}</span>
+			<span class="timer rounded-full px-3 py-1 text-base font-bold tabular-nums {left <= 8 ? 'urgent' : ''}" aria-live="off"><Timer size={15} class="mr-1 inline -translate-y-px" strokeWidth={2.5} />0:{String(Math.max(0, left)).padStart(2, '0')}</span>
 		{/if}
 	</div>
 </div>

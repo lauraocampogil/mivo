@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Flame, Gamepad2 } from '@lucide/svelte';
 	import type { Path } from '$app/types';
 	import { resolve } from '$app/paths';
 	import { localizeHref, getLocale } from '#lib/paraglide/runtime.js';
@@ -118,7 +119,7 @@
 <section class="grid gap-10 py-4 lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-16">
 	<div class="flex flex-col gap-7">
 		<div class="flex flex-col gap-3">
-			<p class="font-semibold opacity-85">#{today}{#if streak > 1}&nbsp;&nbsp;·&nbsp;&nbsp;🔥 {m.d_streak({ n: streak })}{/if}</p>
+			<p class="font-semibold opacity-85">#{today}{#if streak > 1}&nbsp;&nbsp;·&nbsp;&nbsp;<Flame size={15} class="inline -translate-y-px" fill="currentColor" /> {m.d_streak({ n: streak })}{/if}</p>
 			<h1 class="text-5xl leading-none md:text-[72px]"><Words text={m.d_title()} /></h1>
 			<p class="max-w-xl text-lg opacity-90">{m.d_sub()}</p>
 			{#if puzzle.host}<p class="font-semibold">{m.d_host({ host: puzzle.host })}</p>{/if}
@@ -172,7 +173,7 @@
 				<div class="flex flex-wrap items-center gap-3">
 					<button type="button" onclick={share} class="btn-primary rounded-full px-6 py-3 font-bold">{m.d_share()}</button>
 					{#if profession}
-						<a href={href(playPath(profession.id) ?? `/metier/${profession.id}`)} class="btn-secondary rounded-full px-5 py-3 font-bold">⏱ {m.d_try()}</a>
+						<a href={href(playPath(profession.id) ?? `/metier/${profession.id}`)} class="btn-secondary inline-flex items-center gap-2 rounded-full px-5 py-3 font-bold"><Gamepad2 size={17} strokeWidth={2.5} />{m.d_try()}</a>
 					{/if}
 				</div>
 				{#if copied}<p class="text-sm font-semibold" role="status">{m.d_copied()}</p>{/if}

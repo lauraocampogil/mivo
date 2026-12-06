@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Plane, Play, MousePointerClick } from '@lucide/svelte';
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import type { Path } from '$app/types';
@@ -99,7 +100,7 @@
 			<h1 class="text-[44px] leading-[1.02] text-ink-dark md:text-[68px]"><Words text={m.hero_q()} /></h1>
 			<p class="fade mt-4 max-w-[480px] text-lg leading-relaxed text-[#2b2834] md:text-xl" style="animation-delay:600ms">{t.sub}</p>
 			<div class="fade mt-7 flex flex-col items-start gap-3" style="animation-delay:800ms">
-				<button type="button" onclick={() => enter('airport')} class="go rounded-full bg-blue px-7 py-4 text-lg font-bold text-white">✈️ {t.cta} →</button>
+				<button type="button" onclick={() => enter('airport')} class="go inline-flex items-center gap-2.5 rounded-full bg-blue px-7 py-4 text-lg font-bold text-white"><Plane size={20} strokeWidth={2.5} />{t.cta} →</button>
 				<span class="text-[15px] font-semibold text-[#3d3a45]">{t.cta_s}</span>
 			</div>
 		</div>
@@ -108,7 +109,7 @@
 	<!-- the open building always calls you -->
 	{#if ready && hovered !== 'airport'}
 		<button type="button" onclick={() => enter('airport')} class="beckon absolute left-0 top-0" style="transform: translate({pin.x}px, {pin.y}px) translate(-50%, -100%)">
-			✈️ {t.airport} · ▶ {t.play}
+			<Plane size={16} strokeWidth={2.5} />{t.airport} · <Play size={14} strokeWidth={3} fill="currentColor" />{t.play}
 		</button>
 	{/if}
 
@@ -119,7 +120,7 @@
 				<p class="text-xs font-bold uppercase tracking-wide opacity-60">{t[hovered]}</p>
 				<p class="text-lg font-bold leading-tight">{job(hovered)}</p>
 				{#if isOpen(hovered)}
-					<span class="mt-1 inline-block rounded-full bg-[#1F9D55] px-3 py-1 text-sm font-bold text-white">▶ {t.play}</span>
+					<span class="mt-1 inline-flex items-center gap-1.5 rounded-full bg-[#1F9D55] px-3 py-1 text-sm font-bold text-white"><Play size={12} strokeWidth={3} fill="currentColor" />{t.play}</span>
 				{:else}
 					<span class="mt-1 inline-block rounded-full bg-[#ECEAF2] px-3 py-1 text-sm font-bold text-[#6b6878]">{t.soon}</span>
 					<p class="mt-1 text-[13px] text-[#6b6878]">{t.soon_s}</p>
@@ -131,7 +132,7 @@
 	<div class="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent to-blue"></div>
 
 	{#if ready && !hovered}
-		<p class="hint pointer-events-none absolute bottom-8 right-6 rounded-full bg-white/90 px-4 py-2 text-sm font-bold text-ink-dark">👆 {t.hint}</p>
+		<p class="hint pointer-events-none absolute bottom-8 right-6 inline-flex items-center gap-2 rounded-full bg-white/90 px-4 py-2 text-sm font-bold text-ink-dark"><MousePointerClick size={16} strokeWidth={2.5} />{t.hint}</p>
 	{/if}
 </section>
 
@@ -148,6 +149,9 @@
 		box-shadow: 0 4px 0 #16131f;
 	}
 	.beckon {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
 		background: #ffe14d;
 		color: #16131f;
 		font-weight: 800;
