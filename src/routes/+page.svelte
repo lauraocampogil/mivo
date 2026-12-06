@@ -63,7 +63,6 @@
 		<p class="fade max-w-[560px] text-lg leading-relaxed opacity-90 md:text-xl" style="animation-delay:500ms">{m.hero_sub()}</p>
 		<div class="fade flex flex-col items-center gap-3" style="animation-delay:650ms">
 			<a href={href(myType ? '/mapa' : '/test')} class="btn-primary cta rounded-full px-8 py-4 text-lg font-bold">{myType ? m.res_see() : m.hero_cta()} →</a>
-			<span class="text-[15px] opacity-80">{m.hero_meta()}</span>
 		</div>
 	</div>
 </section>
@@ -151,13 +150,6 @@
 			</ul>
 		</div>
 	</div>
-</section>
-
-<!-- Trust -->
-<section class="wrap grid gap-10 py-24 md:grid-cols-3 md:gap-14 md:py-32">
-	{#each [[m.trust_1_t, m.trust_1_s], [m.trust_2_t, m.trust_2_s], [m.trust_3_t, m.trust_3_s]] as [t, s], i (t)}
-		<div class="flex flex-col gap-2" use:reveal={{ delay: i * 100 }}><b class="font-display text-2xl font-normal">{t()}</b><span class="leading-relaxed opacity-85">{s()}</span></div>
-	{/each}
 </section>
 
 <!-- Schools -->

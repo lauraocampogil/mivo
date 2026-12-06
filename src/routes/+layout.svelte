@@ -116,7 +116,7 @@
 			</div>
 			<div class="flex flex-col justify-between gap-2 border-t border-line pt-6 text-sm text-muted md:flex-row">
 				<span>© 2026 Mivo · {m.footer_made()}</span>
-				<span class="flex gap-4"><span>{m.footer_free()}</span><a class="foot-link" href={href('/confidentialite')}>{m.footer_privacy()}</a></span>
+				<span class="flex gap-4"><a class="foot-link" href={href('/confidentialite')}>{m.footer_privacy()}</a></span>
 			</div>
 		</div>
 	</footer>
