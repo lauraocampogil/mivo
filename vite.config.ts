@@ -9,6 +9,7 @@ import { withPwa } from '@vite-pwa/sveltekit';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
+	define: { 'import.meta.env.VITE_IS_DEMO': JSON.stringify(demo ? '1' : '') },
 	plugins: [
 		tailwindcss(),
 

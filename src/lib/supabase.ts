@@ -8,4 +8,7 @@ const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
 export const supabase: SupabaseClient | null =
 	url && key && typeof window !== 'undefined' ? createClient(url, key, { auth: { persistSession: true, detectSessionInUrl: true } }) : null;
 
-export const accountsEnabled = !!supabase;
+/** accounts need real page addresses for sign-in links, so the static demo only keeps the waitlist */
+export const accountsEnabled = !!supabase && !import.meta.env.VITE_IS_DEMO;
+/** turn on once the Google provider is set up in Supabase (VITE_GOOGLE_AUTH=on) */
+export const googleEnabled = accountsEnabled && import.meta.env.VITE_GOOGLE_AUTH === 'on';
