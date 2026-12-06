@@ -1,10 +1,15 @@
 <script lang="ts">
-	import { Timer } from '@lucide/svelte';
+	import { Timer, Play } from '@lucide/svelte';
 	import { joinWaitlist } from '#lib/waitlist.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { stickerSvg } from '#lib/creature.ts';
 	import { reveal } from '#lib/motion.ts';
 	import Words from '#lib/components/Words.svelte';
+	import type { Path } from '$app/types';
+	import { resolve } from '$app/paths';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
+
+	const href = (path: string) => resolve(localizeHref(path) as Path);
 
 	let email = $state('');
 	let sent = $state(false);
@@ -32,11 +37,12 @@
 
 <svelte:head><title>Mivo Live · {m.nav_schools()}</title></svelte:head>
 
-<section class="grid items-center gap-12 py-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+<section id="live" class="grid scroll-mt-24 items-center gap-12 py-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
 	<div class="flex flex-col gap-6">
 		<p class="font-semibold opacity-85">{m.live_kicker()}</p>
 		<h1 class="text-5xl leading-[0.98] md:text-[68px]"><Words text={m.live_title()} /></h1>
 		<p class="max-w-[560px] text-xl leading-relaxed opacity-90">{m.live_text()}</p>
+		<a href={href('/jouer/live')} class="btn-primary inline-flex items-center gap-2 self-start rounded-full px-7 py-4 text-lg font-bold"><Play size={18} strokeWidth={2.5} fill="currentColor" />{m.live_try()}</a>
 		{#if sent}
 			<p class="font-semibold">{m.schools_thanks()}</p>
 		{:else}
