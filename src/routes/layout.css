@@ -390,3 +390,41 @@ h2,
 		animation: none !important;
 	}
 }
+
+/* footer */
+.foot-link {
+	position: relative;
+	align-self: flex-start;
+	font-weight: 600;
+}
+.foot-link::after {
+	content: '';
+	position: absolute;
+	left: 0;
+	right: 100%;
+	bottom: -2px;
+	height: 2.5px;
+	border-radius: 2px;
+	background: #2b35f0;
+	transition: right 260ms ease;
+}
+.foot-link:hover::after {
+	right: 0;
+}
+.peek {
+	animation: peek 4s ease-in-out infinite;
+}
+@keyframes peek {
+	0%,
+	100% {
+		translate: 0 0;
+	}
+	50% {
+		translate: 0 -8px;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.peek {
+		animation: none;
+	}
+}

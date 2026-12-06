@@ -3,7 +3,6 @@
 	import { resolve } from '$app/paths';
 	import { localizeHref, getLocale } from '#lib/paraglide/runtime.js';
 	import { m } from '#lib/paraglide/messages.js';
-	import Mivo from '#lib/components/Mivo.svelte';
 	import { progress } from '#lib/state/progress.svelte.ts';
 	import { mivoTypes, getMivoType } from '#lib/data/types.ts';
 	import { getProfession, type Locale } from '#lib/data/professions.ts';
@@ -17,6 +16,19 @@
 	const locale = getLocale() as Locale;
 
 	const myType = $derived(progress.mivoType);
+	// where each Mivo is stuck around the headline (percent of the hero, px width, tilt)
+	const scattered = [
+		{ id: 'lumi', x: 5, y: 10, w: 132, r: -10 },
+		{ id: 'brik', x: 2, y: 44, w: 116, r: 8 },
+		{ id: 'pixa', x: 11, y: 72, w: 112, r: -6 },
+		{ id: 'zeno', x: 22, y: 2, w: 84, r: 7 },
+		{ id: 'mello', x: 24, y: 82, w: 96, r: -4 },
+		{ id: 'tavi', x: 70, y: 3, w: 90, r: -8 },
+		{ id: 'volt', x: 85, y: 9, w: 128, r: 10 },
+		{ id: 'kobo', x: 88, y: 43, w: 112, r: -6 },
+		{ id: 'nova', x: 80, y: 70, w: 112, r: 8 },
+		{ id: 'zaza', x: 66, y: 83, w: 96, r: 5 }
+	];
 	const volt = getMivoType('volt')!;
 	const job = getProfession('electricien')!;
 	const simStep = simulations[0].steps.find((s) => s.kind === 'choice')!;
@@ -31,22 +43,28 @@
 	}
 </script>
 
-<!-- Hero -->
-<section class="wrap grid min-h-[calc(100dvh-104px)] items-center gap-10 pb-16 md:grid-cols-[minmax(0,1fr)_300px] md:gap-16">
-	<div class="flex flex-col items-start gap-7 md:gap-8">
+<!-- Hero: the 10 Mivo stuck around the question, like stickers on a laptop -->
+<section class="hero relative overflow-hidden">
+	<div class="pointer-events-none absolute inset-0 hidden md:block" aria-hidden="true">
+		{#each scattered as s, i (s.id)}
+			<span class="sticker pop absolute" style="left:{s.x}%;top:{s.y}%;width:{s.w}px;--r:{s.r}deg;animation-delay:{300 + i * 70}ms, {i * 0.37}s">
+				{@html stickerSvg(s.id, s.id)}
+			</span>
+		{/each}
+	</div>
+	<div class="wrap relative flex min-h-[calc(100dvh-104px)] flex-col items-center justify-center gap-7 pb-20 pt-6 text-center md:gap-8">
+		<div class="flex items-end gap-1 md:hidden" aria-hidden="true">
+			{#each ['lumi', 'volt', 'pixa', 'brik', 'nova'] as id, i (id)}<span class="sticker pop w-14" style="--r:{i % 2 ? 8 : -8}deg;animation-delay:{i * 80}ms, 0s">{@html stickerSvg(id, id)}</span>{/each}
+		</div>
 		<p class="fade text-base font-semibold opacity-85 md:text-lg">{m.hero_eyebrow()}</p>
-		<h1 class="max-w-[760px] text-[52px] leading-[0.98] md:text-[92px]"><Words text={m.hero_q()} delay={150} /></h1>
+		<h1 class="max-w-[1000px] text-[50px] leading-[0.96] md:text-[100px]">
+			<Words text={m.hero_q()} delay={150} />
+		</h1>
 		<p class="fade max-w-[560px] text-lg leading-relaxed opacity-90 md:text-xl" style="animation-delay:500ms">{m.hero_sub()}</p>
-		<div class="fade flex flex-wrap items-center gap-x-5 gap-y-3" style="animation-delay:650ms">
-			<a href={href(myType ? '/mapa' : '/test')} class="btn-primary rounded-full px-7 py-4 text-lg font-bold">{myType ? m.res_see() : m.hero_cta()} →</a>
+		<div class="fade flex flex-col items-center gap-3" style="animation-delay:650ms">
+			<a href={href(myType ? '/mapa' : '/test')} class="btn-primary cta rounded-full px-8 py-4 text-lg font-bold">{myType ? m.res_see() : m.hero_cta()} →</a>
 			<span class="text-[15px] opacity-80">{m.hero_meta()}</span>
 		</div>
-	</div>
-	<div class="fade order-first flex flex-col items-center gap-4 md:order-none" style="animation-delay:300ms">
-		<p class="surface max-w-[240px] rounded-[20px] rounded-bl-md px-4 py-3 text-base font-semibold leading-snug">
-			{myType ? m.hero_back() : m.hero_bubble()}
-		</p>
-		<div class="w-40 md:w-[260px]"><Mivo mood="burlon" size={260} /></div>
 	</div>
 </section>
 
@@ -156,6 +174,39 @@
 <style>
 	.fade {
 		animation: fade 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+	}
+	.pop {
+		rotate: var(--r);
+		animation:
+			stick 520ms cubic-bezier(0.3, 1.6, 0.5, 1) both,
+			drift 6s ease-in-out infinite;
+	}
+	@keyframes stick {
+		from {
+			opacity: 0;
+			scale: 0.3;
+		}
+	}
+	@keyframes drift {
+		0%,
+		100% {
+			translate: 0 0;
+		}
+		50% {
+			translate: 0 -10px;
+		}
+	}
+	.cta {
+		box-shadow: 0 6px 0 #c9a800;
+	}
+	.cta:hover {
+		transform: translateY(2px);
+		box-shadow: 0 4px 0 #c9a800;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.pop {
+			animation: none;
+		}
 	}
 	@keyframes fade {
 		from {

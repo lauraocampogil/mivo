@@ -1,7 +1,14 @@
 <script lang="ts">
 	// A headline whose words rise in one after the other.
 	let { text, delay = 0 }: { text: string; delay?: number } = $props();
-	const words = $derived(text.split(' '));
+	// keep French punctuation ("qui ?") with the word before it, so it never wraps alone
+	const words = $derived(
+		text.split(' ').reduce<string[]>((acc, w) => {
+			if (/^[?!:;»]+$/.test(w) && acc.length) acc[acc.length - 1] += '\u00a0' + w;
+			else acc.push(w);
+			return acc;
+		}, [])
+	);
 </script>
 
 <span class="words" aria-label={text}>

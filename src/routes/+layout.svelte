@@ -16,7 +16,6 @@
 	const current = $derived(deLocalizeHref(page.url.pathname));
 	const isHome = $derived(current === '/' || current === '');
 	const links = [
-		{ path: '/test', label: m.nav_test },
 		{ path: '/descubrir', label: m.nav_jobs },
 		{ path: '/ecoles', label: m.nav_schools }
 	];
@@ -74,10 +73,45 @@
 		{@render children()}
 	</main>
 
-	<footer class="wrap flex flex-col items-center justify-between gap-3 pb-28 pt-12 text-[15px] md:flex-row lg:pb-12">
-		<span class="font-name text-[26px] leading-none">mivo</span>
-		<span class="opacity-80">{m.footer_made()}</span>
-		<span class="opacity-80">© 2026</span>
+	<footer class="relative mt-24 px-3 pb-24 md:px-6 lg:pb-6">
+		<div class="pointer-events-none absolute inset-x-0 -top-16 mx-auto flex max-w-[1232px] justify-between px-10 md:px-24" aria-hidden="true">
+			<span class="sticker peek w-20 -rotate-12 md:w-28">{@html stickerSvg('lumi', 'Lumi')}</span>
+			<span class="sticker peek hidden w-24 rotate-6 md:block" style="animation-delay:.4s">{@html stickerSvg('zaza', 'Zaza')}</span>
+			<span class="sticker peek hidden w-20 -rotate-3 md:block" style="animation-delay:.8s">{@html stickerSvg('zeno', 'Zeno')}</span>
+			<span class="sticker peek w-24 rotate-12 md:w-28" style="animation-delay:1.2s">{@html stickerSvg('mivo-contento-ninguno', 'Mivo')}</span>
+		</div>
+		<div class="surface relative mx-auto flex max-w-[1232px] flex-col gap-12 rounded-[44px] px-7 pb-8 pt-14 md:px-16 md:pt-16">
+			<div class="grid gap-10 md:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))]">
+				<div class="flex flex-col gap-3">
+					<a href={href('/')} class="font-name text-7xl leading-none text-blue md:text-8xl">mivo</a>
+					<p class="max-w-xs text-[15px] leading-relaxed text-muted">{m.footer_tagline()}</p>
+				</div>
+				<nav class="flex flex-col gap-2.5 text-[15px]" aria-label={m.footer_path()}>
+					<b class="mb-1 text-sm uppercase tracking-wide text-muted">{m.footer_path()}</b>
+					<a class="foot-link" href={href('/test')}>{m.nav_test()}</a>
+					<a class="foot-link" href={href('/descubrir')}>{m.nav_jobs()}</a>
+					<a class="foot-link" href={href('/mapa')}>{m.nav_map()}</a>
+				</nav>
+				<nav class="flex flex-col gap-2.5 text-[15px]" aria-label={m.footer_pros()}>
+					<b class="mb-1 text-sm uppercase tracking-wide text-muted">{m.footer_pros()}</b>
+					<a class="foot-link" href={href('/ecoles')}>{m.nav_schools()}</a>
+					<a class="foot-link" href="mailto:hello@mivo.be?subject=Partenariat%20Mivo">{m.footer_partner()}</a>
+					<a class="foot-link" href="mailto:hello@mivo.be">hello@mivo.be</a>
+				</nav>
+				<div class="flex flex-col gap-2.5 text-[15px]">
+					<b class="mb-1 text-sm uppercase tracking-wide text-muted">{m.lang_label()}</b>
+					<div class="flex gap-2">
+						{#each locales as locale (locale)}
+							<a href={resolve(localizeHref(page.url.pathname, { locale }) as Path)} data-sveltekit-reload class="rounded-full px-3 py-1.5 text-sm font-bold uppercase {getLocale() === locale ? 'bg-blue text-white' : 'bg-paper hover:bg-[#EEF0FF]'}">{locale}</a>
+						{/each}
+					</div>
+				</div>
+			</div>
+			<div class="flex flex-col justify-between gap-2 border-t border-line pt-6 text-sm text-muted md:flex-row">
+				<span>© 2026 Mivo · {m.footer_made()}</span>
+				<span>{m.footer_free()}</span>
+			</div>
+		</div>
 	</footer>
 
 	<!-- mobile: navigation at thumb height -->
