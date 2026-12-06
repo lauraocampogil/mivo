@@ -254,11 +254,19 @@ export const simulations: Simulation[] = [...baseSimulations, ...moreSimulations
 export const getSimulation = (id: string) => simulations.find((s) => s.id === id);
 
 /** jobs that have a real playable game (not just questions) */
-export const games: Record<string, string> = { 'controleur-aerien': '/jouer/controleur-aerien', electricien: '/jouer/electricien' };
+export const games: Record<string, string> = {
+	'controleur-aerien': '/jouer/controleur-aerien',
+	electricien: '/jouer/electricien',
+	boulanger: '/jouer/boulanger',
+	infirmier: '/jouer/infirmier',
+	'technicien-son': '/jouer/technicien-son',
+	menuisier: '/jouer/menuisier',
+	enseignant: '/jouer/enseignant',
+	developpeur: '/jouer/developpeur'
+};
 
 /** where "try this job" goes: the game if there is one, else the step-by-step simulation */
 export function playPath(professionId: string): string | null {
 	if (games[professionId]) return games[professionId];
-	const sim = getSimulation(professionId);
-	return sim ? `/simulacion/${sim.id}` : null;
+	return null;
 }

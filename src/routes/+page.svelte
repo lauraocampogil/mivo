@@ -19,15 +19,15 @@
 <section class="wrap flex flex-col gap-10 py-24 md:py-32">
 	<h2 class="text-4xl md:text-5xl" use:reveal>{t.how_title}</h2>
 	<ol class="grid gap-6 md:grid-cols-3">
-		{#each [[t.how_1_t, t.how_1_s, Gamepad2, '/jouer/controleur-aerien', t.cta], [t.how_2_t, t.how_2_s, Sparkles, '/test', t.how_2_cta], [t.how_3_t, t.how_3_s, GraduationCap, '/descubrir', m.nav_jobs()]] as const as [title, sub, Icon, to, label], i (title)}
+		{#each [[t.how_1_t, t.how_1_s, Gamepad2], [t.how_2_t, t.how_2_s, Sparkles], [t.how_3_t, t.how_3_s, GraduationCap]] as const as [title, sub, Icon], i (title)}
 			<li class="surface flex flex-col gap-3 rounded-[28px] p-7" use:reveal={{ delay: i * 100 }}>
 				<span class="flex items-center gap-3"><span class="grid h-10 w-10 place-items-center rounded-full bg-sun font-display text-ink-dark">{i + 1}</span><Icon size={28} strokeWidth={2.2} class="text-blue" /></span>
 				<b class="font-display text-2xl font-normal text-ink-dark">{title}</b>
 				<p class="text-[17px] leading-relaxed text-[#3d3a45]">{sub}</p>
-				<a href={href(to)} class="mt-auto self-start font-bold underline underline-offset-4">{label} →</a>
 			</li>
 		{/each}
 	</ol>
+	<a href={href('/jouer/ville')} class="btn-primary self-start rounded-full px-7 py-4 text-lg font-bold" use:reveal>{t.enter_city} →</a>
 </section>
 
 <!-- Daily game teaser -->

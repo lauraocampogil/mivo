@@ -187,7 +187,7 @@
 				</div>
 			{/each}
 			{#if !progress.mivoType}
-				<a href={href('/test')} class="self-start text-lg font-bold underline underline-offset-4">{m.d_test()} {m.hero_cta()} →</a>
+				<a href={href('/jouer/ville')} class="self-start text-lg font-bold underline underline-offset-4">{m.nav_play()} →</a>
 			{/if}
 		{/if}
 	</div>

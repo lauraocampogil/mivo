@@ -6,6 +6,10 @@
 	import { localizeHref, getLocale } from '#lib/paraglide/runtime.js';
 	import type { Locale } from '#lib/data/professions.ts';
 	import Mivo, { type Mood } from '#lib/components/Mivo.svelte';
+	import ShareSheet from '#lib/components/ShareSheet.svelte';
+	import { progress } from '#lib/state/progress.svelte.ts';
+	import { stickerSvg } from '#lib/creature.ts';
+	import type { MivoType } from '#lib/data/types.ts';
 	import { Airport, SCORE, GATES, GATE_Z, RUNWAY, type Plane, type State } from './engine.ts';
 	import { text, fill, radio } from './text.ts';
 	import type { World } from './world.ts';
@@ -17,6 +21,9 @@
 	let phase = $state<'intro' | 'play' | 'end'>('intro');
 	let paused = $state(false);
 	let copied = $state(false);
+	let myMivo = $state<MivoType | null>(null);
+	const MV = { fr: ['Ton Mivo', 'Il évolue avec chaque métier que tu joues.'], nl: ['Jouw Mivo', 'Hij verandert met elk beroep dat je speelt.'], en: ['Your Mivo', 'It changes with every job you play.'] }[locale];
+	const defi = typeof location !== 'undefined' ? Number(new URL(location.href).searchParams.get('defi')) || 0 : 0;
 	let loading = $state(false);
 	let selectedId = $state<number | null>(null);
 	let mood = $state<Mood>('pensativo');
@@ -100,6 +107,7 @@
 				}
 				if (game.over) {
 					phase = 'end';
+					myMivo = progress.recordPlay('controleur-aerien', game.score, 2000);
 					mood = 'contento';
 					snap = { ...snap, score: game.score, ev: { ...game.ev } };
 					world.sync(game, null, clock);
@@ -205,6 +213,7 @@
 		[t.pt_busy, `−${-SCORE.busy}`, false]
 	];
 
+	const shareUrl = $derived(typeof location !== 'undefined' ? `${location.origin}${href('/jouer/controleur-aerien')}?defi=${snap.score}` : '');
 	async function share() {
 		const msg = `${fill(t.share_text, { score: snap.score })}\n${location.origin}${href('/jouer/controleur-aerien')}`;
 		try {
@@ -246,7 +255,7 @@
 
 	<!-- top bar -->
 	<div class="absolute inset-x-4 top-4 flex items-center gap-3 md:inset-x-6">
-		<a href={href('/metier/controleur-aerien')} class="pill">← {t.back}</a>
+		<a href={href('/jouer/ville')} class="pill">← Mivo City</a>
 		<a href={href('/')} class="font-name text-[28px] leading-none text-white drop-shadow-[0_3px_0_rgba(22,19,31,.3)]">mivo</a>
 		{#if phase !== 'intro'}
 			<div class="ml-auto flex items-center gap-2">
@@ -302,6 +311,7 @@
 		<div class="absolute inset-0 overflow-y-auto bg-blue px-4 pb-10 pt-24 text-white md:px-6">
 			<div class="mx-auto grid max-w-[1200px] items-center gap-10 md:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
 				<div class="flex flex-col gap-6">
+					{#if defi}<p class="self-start rounded-full bg-sun px-4 py-2 font-bold text-ink-dark">{{ fr: `Un pote te défie : ${defi} points. Tu fais mieux ?`, nl: `Een vriend daagt je uit: ${defi} punten. Doe jij beter?`, en: `A friend challenges you: ${defi} points. Can you beat it?` }[locale]}</p>{/if}
 					<p class="font-semibold opacity-85">{t.kicker}</p>
 					<h1 class="text-5xl leading-[1.02] md:text-7xl">{t.title}</h1>
 					<p class="max-w-xl text-lg leading-relaxed opacity-90 md:text-xl">{t.intro}</p>
@@ -345,14 +355,20 @@
 						<div class="rounded-2xl bg-paper p-2"><p class="font-name! text-2xl">{n}</p><p class="text-[11px] font-semibold text-muted">{l}</p></div>
 					{/each}
 				</div>
-				<div class="mt-2 flex flex-wrap justify-center gap-3">
-					<button type="button" onclick={share} class="btn-primary rounded-full px-5 py-3 font-bold">{t.share}</button>
-					<button type="button" onclick={start} class="btn-secondary rounded-full px-5 py-3 font-bold">{t.again}</button>
+				{#if myMivo}
+					<div class="flex w-full items-center gap-3 rounded-2xl bg-[#EEF0FF] p-3 text-left">
+						<span class="sticker block w-20 shrink-0">{@html stickerSvg(myMivo.id, myMivo.name)}</span>
+						<span class="flex flex-col"><small class="font-bold uppercase tracking-wide opacity-60">{MV[0]}</small><b class="text-xl">{myMivo.name}</b><span class="text-[13px] leading-snug opacity-75">{myMivo.text[locale].title}. {MV[1]}</span></span>
+					</div>
+				{/if}
+				<ShareSheet text={fill(t.share_text, { score: snap.score })} url={shareUrl} />
+				<div class="grid w-full grid-cols-2 gap-2">
+					<button type="button" onclick={start} class="btn-secondary rounded-full px-4 py-3 font-bold">{t.again}</button>
+					<a href={href('/jouer/ville')} class="btn-secondary flex items-center justify-center rounded-full px-4 py-3 font-bold">Mivo City</a>
 				</div>
-				{#if copied}<p class="text-sm font-semibold" role="status">{t.copied}</p>{/if}
 				<div class="mt-2 rounded-2xl bg-paper p-4 text-left text-[14px] leading-relaxed">
 					<b>{t.real}</b> · {t.real_job} {t.real_text}
-					<a href={`${href('/metier/controleur-aerien')}#etudes`} class="mt-1 block font-bold underline underline-offset-4">{t.studies} →</a>
+					<a href={href('/metier/controleur-aerien')} class="mt-1 block font-bold underline underline-offset-4">{t.studies} →</a>
 				</div>
 			</div>
 		</div>

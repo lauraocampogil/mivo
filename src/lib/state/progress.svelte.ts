@@ -21,13 +21,15 @@ interface ProgressData {
 	daily: Record<number, { guesses: string[]; won: boolean; done: boolean }>;
 	/** accessories the Mivo is wearing (one per slot) */
 	wear: string[];
+	/** job games played: profession id -> best score and number of plays */
+	played: Record<string, { best: number; plays: number }>;
 }
 
 const KEY = 'mivo-progress-v3';
 const browser = typeof window !== 'undefined';
 
 function load(): ProgressData {
-	const fallback: ProgressData = { test: {}, result: null, liked: [], skipped: [], sims: {}, daily: {}, wear: [] };
+	const fallback: ProgressData = { test: {}, result: null, liked: [], skipped: [], sims: {}, daily: {}, wear: [], played: {} };
 	if (!browser) return fallback;
 	try {
 		const raw = localStorage.getItem(KEY);
@@ -151,6 +153,28 @@ class Progress {
 	/** items that a best streak of `n` unlocks exactly (to celebrate them) */
 	newAt(n: number) {
 		return ITEMS.filter((i) => i.days === n);
+	}
+
+	/** a job game ended: your Mivo comes from what you played and how well */
+	recordPlay(jobId: string, score: number, max: number) {
+		const prev = this.data.played?.[jobId] ?? { best: 0, plays: 0 };
+		this.data.played = { ...(this.data.played ?? {}), [jobId]: { best: Math.max(prev.best, score), plays: prev.plays + 1 } };
+		const raw: Record<Trait, number> = { people: 0, hands: 0, ideas: 0, create: 0 };
+		for (const [id, r] of Object.entries(this.data.played)) {
+			const p = professions.find((x) => x.id === id);
+			if (!p) continue;
+			// a job you're good at counts more; replaying counts a bit
+			const w = 0.4 + Math.min(1, r.best / max) + Math.min(0.3, r.plays * 0.1);
+			for (const t of p.traits) raw[t] += w;
+		}
+		const top = Math.max(...Object.values(raw), 0.0001);
+		const scores = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, Math.round((v / top) * 100)])) as Record<Trait, number>;
+		this.data.result = { type: typeFromScores(scores).id, scores, at: new Date().toISOString() };
+		return this.mivoType;
+	}
+
+	get playedIds(): string[] {
+		return Object.keys(this.data.played ?? {});
 	}
 
 	saveSim(simId: string, ratings: Record<string, Rating>) {

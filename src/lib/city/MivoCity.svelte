@@ -9,6 +9,7 @@
 	import { getProfession, type Locale } from '#lib/data/professions.ts';
 	import Words from '#lib/components/Words.svelte';
 	import { text, BUILDINGS } from './text.ts';
+	import { progress } from '#lib/state/progress.svelte.ts';
 	import type { City } from './world.ts';
 
 	const locale = getLocale() as Locale;
@@ -25,6 +26,10 @@
 
 	const job = (id: string) => getProfession(BUILDINGS[id].job)?.text[locale].name ?? '';
 	const isOpen = (id: string) => !!BUILDINGS[id].href;
+	const ORDER = ['airport', 'site', 'bakery', 'hospital', 'workshop', 'studio', 'school', 'office'];
+	/** the next building to play: the first one you haven't played yet */
+	const next = $derived(ORDER.find((id) => !progress.playedIds.includes(BUILDINGS[id].job)) ?? 'airport');
+	const fillT = (str: string, v: Record<string, string>) => str.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '');
 
 	onMount(() => {
 		let raf = 0;
@@ -42,7 +47,7 @@
 				const dt = Math.min(0.1, (now - last) / 1000);
 				last = now;
 				city!.frame(dt, reduced);
-				pin = city!.labelPos('airport');
+				pin = city!.labelPos(next);
 				if (hovered) card = city!.labelPos(hovered);
 				raf = requestAnimationFrame(loop);
 			};
@@ -101,15 +106,15 @@
 			<p class="fade mt-4 max-w-[480px] text-lg leading-relaxed text-[#2b2834] md:text-xl" style="animation-delay:600ms">{t.sub}</p>
 			<div class="fade mt-7 flex flex-col items-start gap-3" style="animation-delay:800ms">
 				<a href={href('/jouer/ville')} class="go inline-flex items-center gap-2.5 rounded-full bg-blue px-7 py-4 text-lg font-bold text-white"><Footprints size={20} strokeWidth={2.5} />{t.enter_city} →</a>
-				<button type="button" onclick={() => enter('airport')} class="inline-flex items-center gap-2 text-[15px] font-bold text-[#2b2834] underline underline-offset-4"><Plane size={16} strokeWidth={2.5} />{t.cta}</button>
+				<button type="button" onclick={() => enter(next)} class="inline-flex items-center gap-2 text-[15px] font-bold text-[#2b2834] underline underline-offset-4"><Play size={15} strokeWidth={2.5} fill="currentColor" />{fillT(t.play_job, { job: job(next) })}</button>
 			</div>
 		</div>
 	</div>
 
 	<!-- the open building always calls you -->
-	{#if ready && hovered !== 'airport'}
-		<button type="button" onclick={() => enter('airport')} class="beckon absolute left-0 top-0" style="transform: translate({pin.x}px, {pin.y}px) translate(-50%, -100%)">
-			<Plane size={16} strokeWidth={2.5} />{t.airport} · <Play size={14} strokeWidth={3} fill="currentColor" />{t.play}
+	{#if ready && hovered !== next}
+		<button type="button" onclick={() => enter(next)} class="beckon absolute left-0 top-0" style="transform: translate({pin.x}px, {pin.y}px) translate(-50%, -100%)">
+			{job(next)} · <Play size={14} strokeWidth={3} fill="currentColor" />{t.play}
 		</button>
 	{/if}
 

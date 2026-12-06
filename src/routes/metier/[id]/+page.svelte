@@ -40,7 +40,7 @@
 
 <svelte:head><title>{t.name} · Mivo</title></svelte:head>
 
-<a href={href('/descubrir')} class="mb-6 self-start text-[15px] font-semibold underline underline-offset-4 opacity-85">← {m.job_back()}</a>
+<a href={href('/jouer/ville')} class="mb-6 self-start text-[15px] font-semibold underline underline-offset-4 opacity-85">← Mivo City</a>
 
 <section class="grid gap-6 md:grid-cols-[minmax(0,1.3fr)_minmax(0,0.7fr)]">
 	<div class="flex flex-col gap-6">
@@ -49,7 +49,7 @@
 			<h1 class="text-5xl leading-none md:text-[72px]"><Words text={t.name} /></h1>
 			<p class="max-w-2xl text-xl leading-relaxed opacity-90">{t.tagline}</p>
 			<div class="flex flex-wrap gap-3 pt-2">
-				{#if sim}<a href={href(playPath(p.id) ?? `/simulacion/${sim.id}`)} class="btn-primary inline-flex items-center gap-2 rounded-full px-6 py-3 text-base font-bold"><Gamepad2 size={18} strokeWidth={2.5} />{m.job_try()}</a>{/if}
+				{#if playPath(p.id)}<a href={href(playPath(p.id)!)} class="btn-primary inline-flex items-center gap-2 rounded-full px-6 py-3 text-base font-bold"><Gamepad2 size={18} strokeWidth={2.5} />{m.job_try()}</a>{/if}
 				<a href="#etudes" class="rounded-full border-2 border-white/40 px-5 py-3 font-bold hover:border-white">{m.job_studies_title()} ↓</a>
 				<button type="button" onclick={toggle} aria-pressed={saved} class="rounded-full border-2 border-white/40 px-5 py-3 font-bold hover:border-white">{saved ? '♥ ' + m.jobs_saved() : '♡ ' + m.jobs_save()}</button>
 			</div>
@@ -106,7 +106,7 @@
 		{:else}
 			<div class="surface flex flex-col items-start gap-4 rounded-[28px] p-7">
 				<p class="text-lg">{m.jobs_no_test()}</p>
-				<a href={href('/test')} class="btn-primary rounded-full px-5 py-3 font-bold">{m.hero_cta()} →</a>
+				<a href={href('/jouer/ville')} class="btn-primary rounded-full px-5 py-3 font-bold">{m.nav_play()} →</a>
 			</div>
 		{/if}
 	</aside>

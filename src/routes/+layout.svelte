@@ -23,7 +23,7 @@
 		{ path: '/ecoles', label: m.nav_schools }
 	];
 	const active = (path: string) =>
-		(path === '/' ? isHome : current.startsWith(path)) || (path === '/descubrir' && (current.startsWith('/simulacion') || current.startsWith('/simulations')));
+		(path === '/' ? isHome : current.startsWith(path));
 	const myType = $derived(progress.mivoType);
 </script>
 
@@ -74,7 +74,7 @@
 					<span class="hidden sm:inline">{m.nav_your_mivo()} :</span> {myType.name}
 				</a>
 			{:else}
-				<a href={href('/jouer/controleur-aerien')} class="btn-primary rounded-full px-5 py-2.5 text-[15px] font-bold">{m.nav_play()}</a>
+				<a href={href('/jouer/ville')} class="btn-primary rounded-full px-5 py-2.5 text-[15px] font-bold">{m.nav_play()}</a>
 			{/if}
 		</div>
 	</header>
@@ -100,9 +100,8 @@
 				</div>
 				<nav class="flex flex-col gap-2.5 text-[15px]" aria-label={m.footer_path()}>
 					<b class="mb-1 text-sm uppercase tracking-wide text-muted">{m.footer_path()}</b>
-					<a class="foot-link" href={href('/test')}>{m.nav_test()}</a>
-					<a class="foot-link" href={href('/descubrir')}>{m.nav_jobs()}</a>
-					<a class="foot-link" href={href('/mapa')}>{m.nav_map()}</a>
+					<a class="foot-link" href={href('/jouer/ville')}>{m.nav_city()}</a>
+					<a class="foot-link" href={href('/jeu')}>{m.nav_daily()}</a>
 				</nav>
 				<nav class="flex flex-col gap-2.5 text-[15px]" aria-label={m.footer_pros()}>
 					<b class="mb-1 text-sm uppercase tracking-wide text-muted">{m.footer_pros()}</b>

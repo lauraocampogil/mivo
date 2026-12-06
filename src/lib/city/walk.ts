@@ -42,6 +42,8 @@ export class WalkCity extends City {
 	private doorMats = new Map<string, THREE.Mesh>();
 	pos = new THREE.Vector3(3, 0, 16);
 	moving = false;
+	/** the player's own zoom (wheel, pinch, buttons) */
+	userZoom = 1;
 
 	constructor(canvas: HTMLCanvasElement, mivoId: string) {
 		super(canvas);
@@ -84,9 +86,14 @@ export class WalkCity extends City {
 		const h = this.canvas.clientHeight || 1;
 		this.renderer.setSize(w, h, false);
 		this.size = w / h > 1 ? 17 : 22;
-		this.zoom = this.zoomTarget = 1;
+		this.zoom = this.zoomTarget = this.userZoom;
 		this.focus.copy(this.pos);
 		this.applyCam(w / h);
+	}
+
+	zoomBy(f: number) {
+		this.userZoom = Math.min(2.4, Math.max(0.45, this.userZoom * f));
+		this.zoomTarget = this.userZoom;
 	}
 
 	setKey(code: string, down: boolean) {

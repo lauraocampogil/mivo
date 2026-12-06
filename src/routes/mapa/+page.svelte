@@ -155,8 +155,7 @@
 			{/each}
 		</ul>
 		<div class="flex flex-wrap items-center gap-4">
-			<a href={href('/descubrir')} class="btn-primary rounded-full px-6 py-3 text-base font-bold">{m.res_next()} →</a>
-			<a href={href('/test')} class="text-[15px] font-semibold text-muted underline underline-offset-4">{m.res_redo()}</a>
+			<a href={href('/jouer/ville')} class="btn-primary rounded-full px-6 py-3 text-base font-bold">{m.nav_play()} →</a>
 		</div>
 	</section>
 
@@ -174,7 +173,7 @@
 							{@const sim = getSimulation(p.id)}
 							<li class="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-paper px-4 py-3">
 								<span class="font-semibold">{p.text[locale].name}</span>
-								{#if sim}<a href={href(playPath(p.id) ?? `/simulacion/${sim.id}`)} class="btn-primary rounded-full px-4 py-2 text-sm font-bold">{m.try_sim()}</a>{/if}
+								{#if playPath(p.id)}<a href={href(playPath(p.id)!)} class="btn-primary rounded-full px-4 py-2 text-sm font-bold">{m.try_sim()}</a>{/if}
 							</li>
 						{/each}
 					</ul>
@@ -203,7 +202,7 @@
 		<span class="sticker w-40">{@html stickerSvg('mivo-pensativo-ninguno')}</span>
 		<h1 class="text-4xl md:text-5xl">{m.res_none_title()}</h1>
 		<p class="max-w-md text-lg text-muted">{m.res_none_text()}</p>
-		<a href={href('/test')} class="btn-primary rounded-full px-6 py-3 text-base font-bold">{m.hero_cta()} →</a>
+		<a href={href('/jouer/ville')} class="btn-primary rounded-full px-6 py-3 text-base font-bold">{m.nav_play()} →</a>
 	</section>
 	<Wardrobe id="mivo-contento-ninguno" name="Mivo" color="#2B35F0" />
 {/if}
