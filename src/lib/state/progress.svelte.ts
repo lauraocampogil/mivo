@@ -16,13 +16,15 @@ interface ProgressData {
 	skipped: string[];
 	/** simulation id -> part id -> rating */
 	sims: Record<string, Record<string, Rating>>;
+	/** le métier du jour: day number -> guesses (job ids, '' = skipped clue) and outcome */
+	daily: Record<number, { guesses: string[]; won: boolean; done: boolean }>;
 }
 
 const KEY = 'mivo-progress-v3';
 const browser = typeof window !== 'undefined';
 
 function load(): ProgressData {
-	const fallback: ProgressData = { test: {}, result: null, liked: [], skipped: [], sims: {} };
+	const fallback: ProgressData = { test: {}, result: null, liked: [], skipped: [], sims: {}, daily: {} };
 	if (!browser) return fallback;
 	try {
 		const raw = localStorage.getItem(KEY);
@@ -95,6 +97,17 @@ class Progress {
 	resetDeck() {
 		this.data.liked = [];
 		this.data.skipped = [];
+	}
+
+	/** consecutive days played up to today (or yesterday, if today isn't played yet) */
+	streak(today: number): number {
+		let d = this.data.daily[today]?.done ? today : today - 1;
+		let n = 0;
+		while (this.data.daily[d]?.done) {
+			n += 1;
+			d -= 1;
+		}
+		return n;
 	}
 
 	saveSim(simId: string, ratings: Record<string, Rating>) {

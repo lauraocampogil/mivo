@@ -12,3 +12,13 @@ create policy "lire sa carte" on public.cartes for select using (auth.uid() = us
 create policy "créer sa carte" on public.cartes for insert with check (auth.uid() = user_id);
 create policy "modifier sa carte" on public.cartes for update using (auth.uid() = user_id);
 create policy "supprimer sa carte" on public.cartes for delete using (auth.uid() = user_id);
+
+-- Liste d'attente Mivo Live (écoles) : n'importe qui peut s'inscrire, personne ne peut lire depuis le site.
+create table if not exists public.waitlist (
+  id bigint generated always as identity primary key,
+  email text not null,
+  source text not null default 'ecoles',
+  created_at timestamptz not null default now()
+);
+alter table public.waitlist enable row level security;
+create policy "s'inscrire" on public.waitlist for insert with check (true);

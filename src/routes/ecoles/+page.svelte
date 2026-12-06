@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { joinWaitlist } from '#lib/waitlist.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { stickerSvg } from '#lib/creature.ts';
 	import { reveal } from '#lib/motion.ts';
@@ -6,10 +7,9 @@
 
 	let email = $state('');
 	let sent = $state(false);
-	function notify(e: SubmitEvent) {
+	async function notify(e: SubmitEvent) {
 		e.preventDefault();
-		// TODO: brancher sur Supabase (table schools_waitlist). En attendant : mail pré-rempli.
-		window.location.href = `mailto:hello@mivo.be?subject=Mivo%20Live&body=${encodeURIComponent(email)}`;
+		await joinWaitlist(email, 'ecoles');
 		sent = true;
 	}
 	const steps = [

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { joinWaitlist } from '#lib/waitlist.ts';
 	import type { Path } from '$app/types';
 	import { resolve } from '$app/paths';
 	import { localizeHref, getLocale } from '#lib/paraglide/runtime.js';
@@ -35,10 +36,9 @@
 
 	let email = $state('');
 	let sent = $state(false);
-	function notify(e: SubmitEvent) {
+	async function notify(e: SubmitEvent) {
 		e.preventDefault();
-		// TODO: brancher sur Supabase (table schools_waitlist). En attendant : mail pré-rempli.
-		window.location.href = `mailto:hello@mivo.be?subject=Mivo%20%C3%A9coles&body=${encodeURIComponent(email)}`;
+		await joinWaitlist(email, 'home');
 		sent = true;
 	}
 </script>
@@ -66,6 +66,18 @@
 			<span class="text-[15px] opacity-80">{m.hero_meta()}</span>
 		</div>
 	</div>
+</section>
+
+<!-- Daily game teaser -->
+<section class="px-3 md:px-6">
+	<a href={href('/jeu')} class="surface group mx-auto flex max-w-[1232px] flex-col items-start justify-between gap-6 rounded-[36px] px-7 py-8 transition hover:-translate-y-1 md:flex-row md:items-center md:px-14" use:reveal>
+		<div class="flex flex-col gap-2">
+			<span class="self-start rounded-full bg-sun px-3 py-1 text-sm font-bold">{m.d_teaser_k()}</span>
+			<b class="font-display text-3xl font-normal leading-tight md:text-4xl">{m.d_teaser_t()}</b>
+			<span class="text-lg text-muted">{m.d_teaser_s()}</span>
+		</div>
+		<span class="btn-primary shrink-0 rounded-full px-7 py-3.5 text-lg font-bold">{m.d_play()} →</span>
+	</a>
 </section>
 
 <!-- One path -->

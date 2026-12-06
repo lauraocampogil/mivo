@@ -47,7 +47,8 @@ class Account {
 			result: newer ? remote.result : local.result,
 			liked: [...new Set([...(remote.liked ?? []), ...local.liked])],
 			skipped: [...new Set([...(remote.skipped ?? []), ...local.skipped])],
-			sims: { ...(remote.sims ?? {}), ...local.sims }
+			sims: { ...(remote.sims ?? {}), ...local.sims },
+			daily: { ...(remote.daily ?? {}), ...local.daily }
 		};
 	}
 

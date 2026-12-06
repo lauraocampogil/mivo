@@ -16,6 +16,7 @@
 	const current = $derived(deLocalizeHref(page.url.pathname));
 	const isHome = $derived(current === '/' || current === '');
 	const links = [
+		{ path: '/jeu', label: m.nav_daily },
 		{ path: '/descubrir', label: m.nav_jobs },
 		{ path: '/ecoles', label: m.nav_schools }
 	];
@@ -27,7 +28,13 @@
 <svelte:head>
 	<link rel="icon" href={favicon} />
 	<title>Mivo</title>
-	<meta name="description" content={m.hero_eyebrow()} />
+	<meta name="description" content={m.og_desc()} />
+	<meta property="og:title" content={m.og_title()} />
+	<meta property="og:description" content={m.og_desc()} />
+	<meta property="og:image" content="/og.png" />
+	<meta property="og:type" content="website" />
+	<meta name="twitter:card" content="summary_large_image" />
+	<meta name="theme-color" content="#2b35f0" />
 </svelte:head>
 
 {#snippet scribble()}
@@ -109,7 +116,7 @@
 			</div>
 			<div class="flex flex-col justify-between gap-2 border-t border-line pt-6 text-sm text-muted md:flex-row">
 				<span>© 2026 Mivo · {m.footer_made()}</span>
-				<span>{m.footer_free()}</span>
+				<span class="flex gap-4"><span>{m.footer_free()}</span><a class="foot-link" href={href('/confidentialite')}>{m.footer_privacy()}</a></span>
 			</div>
 		</div>
 	</footer>
