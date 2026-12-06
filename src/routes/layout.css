@@ -470,3 +470,8 @@ h2,
 		animation: none;
 	}
 }
+
+/* on the home, the menu floats over Mivo City's sky */
+.home-head {
+	color: #16131f;
+}

@@ -18,12 +18,12 @@
 	/** games take the whole screen: no site header, footer or bottom menu */
 	const isGame = $derived(current.startsWith('/jouer/'));
 	const links = [
+		{ path: '/', label: m.nav_city },
 		{ path: '/jeu', label: m.nav_daily },
-		{ path: '/descubrir', label: m.nav_jobs },
 		{ path: '/ecoles', label: m.nav_schools }
 	];
 	const active = (path: string) =>
-		current.startsWith(path) || (path === '/descubrir' && (current.startsWith('/simulacion') || current.startsWith('/simulations')));
+		(path === '/' ? isHome : current.startsWith(path)) || (path === '/descubrir' && (current.startsWith('/simulacion') || current.startsWith('/simulations')));
 	const myType = $derived(progress.mivoType);
 </script>
 
@@ -45,7 +45,7 @@
 
 <div class="flex min-h-dvh flex-col">
 	{#if !isGame}
-	<header class="wrap flex items-center gap-6 py-6 md:py-8">
+	<header class="wrap flex items-center gap-6 py-6 md:py-8 {isHome ? 'home-head absolute inset-x-0 top-0 z-20' : ''}">
 		<a href={href('/')} class="font-name text-[30px] leading-none">mivo</a>
 
 		<nav class="mx-auto hidden items-center gap-9 text-base font-semibold lg:flex" aria-label="Menu">
@@ -74,7 +74,7 @@
 					<span class="hidden sm:inline">{m.nav_your_mivo()} :</span> {myType.name}
 				</a>
 			{:else}
-				<a href={href('/test')} class="btn-primary rounded-full px-4 py-2.5 text-[15px] font-bold">{m.nav_start()}</a>
+				<a href={href('/jouer/controleur-aerien')} class="btn-primary rounded-full px-5 py-2.5 text-[15px] font-bold">{m.nav_play()}</a>
 			{/if}
 		</div>
 	</header>
