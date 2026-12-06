@@ -399,7 +399,7 @@
 		</div>
 
 		<!-- Mivo's tip -->
-		<div class="tip absolute bottom-4 left-4 flex max-w-[min(560px,calc(100%-2rem))] items-center gap-4 rounded-[24px] p-4 pr-6 md:bottom-6 md:left-6 max-lg:bottom-28 max-sm:inset-x-2 max-sm:left-2 max-sm:max-w-none max-sm:p-3 {tip.kind === 'boss' ? 'bg-[#FFE3E8]' : tip.kind === 'good' ? 'bg-[#E3F9EA]' : 'bg-white'}">
+		<div class="tip absolute bottom-28 left-4 flex max-w-[min(560px,calc(100%-2rem))] items-center gap-4 rounded-[24px] p-4 pr-6 lg:bottom-6 lg:left-6 max-sm:inset-x-2 max-sm:left-2 max-sm:max-w-none max-sm:p-3 {tip.kind === 'boss' ? 'bg-[#FFE3E8]' : tip.kind === 'good' ? 'bg-[#E3F9EA]' : 'bg-white'}">
 			<span class="w-16 shrink-0 max-sm:w-11"><Mivo {mood} size={64} float={false} /></span>
 			{#key tip.text}<p class="say max-sm:text-[15px] text-lg font-bold leading-snug md:text-xl">{tip.text}</p>{/key}
 		</div>
