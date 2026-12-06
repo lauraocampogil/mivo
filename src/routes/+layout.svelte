@@ -16,14 +16,13 @@
 	const current = $derived(deLocalizeHref(page.url.pathname));
 	const isHome = $derived(current === '/' || current === '');
 	const links = [
-		{ path: '/descubrir', label: m.nav_discover },
-		{ path: '/simulations', label: m.nav_sims },
-		{ path: '/mapa', label: m.nav_map },
+		{ path: '/test', label: m.nav_test },
+		{ path: '/descubrir', label: m.nav_jobs },
 		{ path: '/ecoles', label: m.nav_schools }
 	];
-	const active = (path: string) => current.startsWith(path) || (path === '/simulations' && current.startsWith('/simulacion'));
+	const active = (path: string) =>
+		current.startsWith(path) || (path === '/descubrir' && (current.startsWith('/simulacion') || current.startsWith('/simulations')));
 	const myType = $derived(progress.mivoType);
-	const ctaHref = $derived(myType ? href('/mapa') : progress.quizDone ? href('/descubrir') : href('/test'));
 </script>
 
 <svelte:head>
@@ -42,9 +41,9 @@
 
 		<nav class="mx-auto hidden items-center gap-9 text-base font-semibold lg:flex" aria-label="Menu">
 			{#each links as link (link.path)}
-				<a href={href(link.path)} class="relative {active(link.path) ? '' : 'opacity-85 hover:opacity-100'}" aria-current={active(link.path) ? 'page' : undefined}>
+				<a href={href(link.path)} class="nav-link relative {active(link.path) ? '' : 'opacity-85 hover:opacity-100'}" aria-current={active(link.path) ? 'page' : undefined}>
 					{link.label()}
-					{#if active(link.path)}{@render scribble()}{/if}
+					{@render scribble()}
 				</a>
 			{/each}
 		</nav>
@@ -66,7 +65,7 @@
 					<span class="hidden sm:inline">{m.nav_your_mivo()} :</span> {myType.name}
 				</a>
 			{:else}
-				<a href={ctaHref} class="btn-primary rounded-full px-4 py-2.5 text-[15px] font-bold">{m.nav_cta()}</a>
+				<a href={href('/test')} class="btn-primary rounded-full px-4 py-2.5 text-[15px] font-bold">{m.nav_start()}</a>
 			{/if}
 		</div>
 	</header>

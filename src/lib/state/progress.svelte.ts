@@ -1,27 +1,28 @@
 import { professions, type Trait, type Profession } from '#lib/data/professions.ts';
-import { typeFromScores } from '#lib/data/types.ts';
-
-export const LIKES_FOR_TYPE = 3;
+import { typeFromScores, getMivoType } from '#lib/data/types.ts';
+import { scoreTest } from '#lib/data/test.ts';
 
 // Progression du joueur, gardée sur l'appareil (pas besoin de compte).
-// Plus tard : synchronisée avec Supabase quand l'utilisateur crée un compte (optionnel).
+// Plus tard : synchronisée avec Supabase quand l'utilisateur sauvegarde sa carte (optionnel).
 
 export type Rating = 'love' | 'meh' | 'no';
 
 interface ProgressData {
-	/** mini-test answers, one per question (null = « je sais pas ») */
-	quiz: (Trait | null)[];
+	/** test answers: statement index -> -2..2 */
+	test: Record<number, number>;
+	/** the result is frozen when the test ends; it only changes if the test is retaken */
+	result: { type: string; scores: Record<Trait, number>; at: string } | null;
 	liked: string[];
 	skipped: string[];
 	/** simulation id -> part id -> rating */
 	sims: Record<string, Record<string, Rating>>;
 }
 
-const KEY = 'mivo-progress-v2';
+const KEY = 'mivo-progress-v3';
 const browser = typeof window !== 'undefined';
 
 function load(): ProgressData {
-	const fallback: ProgressData = { quiz: [], liked: [], skipped: [], sims: {} };
+	const fallback: ProgressData = { test: {}, result: null, liked: [], skipped: [], sims: {} };
 	if (!browser) return fallback;
 	try {
 		const raw = localStorage.getItem(KEY);
@@ -48,20 +49,39 @@ class Progress {
 		}
 	}
 
-	/** jobs not seen yet, best match with the mini-test first */
+	answer(index: number, value: number) {
+		this.data.test = { ...this.data.test, [index]: value };
+	}
+
+	/** compute and freeze the result */
+	finishTest() {
+		const scores = scoreTest(this.data.test);
+		this.data.result = { type: typeFromScores(scores).id, scores, at: new Date().toISOString() };
+	}
+
+	restart() {
+		this.data.test = {};
+		this.data.result = null;
+	}
+
+	get mivoType() {
+		return this.data.result ? (getMivoType(this.data.result.type) ?? null) : null;
+	}
+
+	get traitScores(): Record<Trait, number> {
+		return this.data.result?.scores ?? { people: 0, hands: 0, ideas: 0, create: 0 };
+	}
+
+	/** 0-100: how well a job fits the frozen result */
+	match(p: Profession): number {
+		const s = this.traitScores;
+		return Math.round(p.traits.reduce((n, t) => n + s[t], 0) / p.traits.length);
+	}
+
+	/** jobs not seen yet, best match first */
 	get remaining(): Profession[] {
 		const seen = new Set([...this.data.liked, ...this.data.skipped]);
-		const picks = this.data.quiz.filter((t): t is Trait => !!t);
-		const match = (p: Profession) => p.traits.reduce((n, t) => n + picks.filter((q) => q === t).length, 0);
-		return professions.filter((p) => !seen.has(p.id)).sort((a, b) => match(b) - match(a));
-	}
-
-	answer(step: number, trait: Trait | null) {
-		this.data.quiz = [...this.data.quiz.slice(0, step), trait];
-	}
-
-	get quizDone() {
-		return this.data.quiz.length >= 4;
+		return professions.filter((p) => !seen.has(p.id)).sort((a, b) => this.match(b) - this.match(a));
 	}
 
 	like(id: string) {
@@ -77,27 +97,8 @@ class Progress {
 		this.data.skipped = [];
 	}
 
-	restart() {
-		this.data.quiz = [];
-		this.resetDeck();
-	}
-
 	saveSim(simId: string, ratings: Record<string, Rating>) {
 		this.data.sims[simId] = ratings;
-	}
-
-	/** the player's Mivo, once they liked enough jobs */
-	get mivoType() {
-		return this.data.liked.length >= LIKES_FOR_TYPE ? typeFromScores(this.traitScores) : null;
-	}
-
-	/** share of each trait across mini-test answers and liked jobs, 0-100 */
-	get traitScores(): Record<Trait, number> {
-		const liked = professions.filter((p) => this.data.liked.includes(p.id));
-		const points: Trait[] = [...this.data.quiz.filter((t): t is Trait => !!t), ...liked.flatMap((p) => p.traits)];
-		const total = points.length || 1;
-		const score = (t: Trait) => Math.round((points.filter((x) => x === t).length / total) * 100);
-		return { people: score('people'), hands: score('hands'), ideas: score('ideas'), create: score('create') };
 	}
 }
 
