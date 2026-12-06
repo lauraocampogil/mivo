@@ -140,7 +140,7 @@ export const BUILDINGS: Record<string, { job: string; href?: string }> = {
 	hospital: { job: 'infirmier' },
 	bakery: { job: 'boulanger' },
 	studio: { job: 'technicien-son' },
-	site: { job: 'electricien' },
+	site: { job: 'electricien', href: '/jouer/electricien' },
 	school: { job: 'enseignant' },
 	workshop: { job: 'menuisier' },
 	office: { job: 'developpeur' }

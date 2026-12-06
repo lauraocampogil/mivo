@@ -254,7 +254,7 @@ export const simulations: Simulation[] = [...baseSimulations, ...moreSimulations
 export const getSimulation = (id: string) => simulations.find((s) => s.id === id);
 
 /** jobs that have a real playable game (not just questions) */
-export const games: Record<string, string> = { 'controleur-aerien': '/jouer/controleur-aerien' };
+export const games: Record<string, string> = { 'controleur-aerien': '/jouer/controleur-aerien', electricien: '/jouer/electricien' };
 
 /** where "try this job" goes: the game if there is one, else the step-by-step simulation */
 export function playPath(professionId: string): string | null {
