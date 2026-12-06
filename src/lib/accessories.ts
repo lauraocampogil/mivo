@@ -1,5 +1,5 @@
 // Accessoires pour habiller son Mivo. Ils se débloquent avec la meilleure série du Métier du jour
-// (une fois débloqués, ils restent). Gratuits, rien à acheter.
+// (une fois débloqués, ils restent).
 // Même style que les stickers : contour épais, ombre décalée, bord blanc.
 
 export type Slot = 'chest' | 'feet' | 'head' | 'back';
