@@ -240,5 +240,14 @@
 	"job_studies_title": "Waar studeer je dat",
 	"job_studies_soon": "De lijst met scholen in België komt binnenkort.",
 	"job_try": "De simulatie proberen",
-	"job_why": "Waarom het bij je past"
+	"job_why": "Waarom het bij je past",
+	"school_kind_he": "Hogeschool (FWB)",
+	"school_kind_hogeschool": "Hogeschool",
+	"school_kind_arts": "Kunsthogeschool",
+	"school_kind_alternance": "Duaal leren",
+	"school_kind_private": "Privéschool",
+	"school_kind_employer": "Opleiding door de werkgever",
+	"school_site": "Website",
+	"school_check": "Check de toelatingsvoorwaarden en data op de website van de school. De lijst wordt aangevuld.",
+	"school_path": "Het traject"
 }

@@ -52,6 +52,7 @@ export interface Simulation {
 }
 
 import { moreSimulations } from './simulations-more.ts';
+import { sixSimulations } from './simulations-six.ts';
 
 const baseSimulations: Simulation[] = [
 	{
@@ -248,6 +249,6 @@ const baseSimulations: Simulation[] = [
 	}
 ];
 
-export const simulations: Simulation[] = [...baseSimulations, ...moreSimulations];
+export const simulations: Simulation[] = [...baseSimulations, ...moreSimulations, ...sixSimulations];
 
 export const getSimulation = (id: string) => simulations.find((s) => s.id === id);

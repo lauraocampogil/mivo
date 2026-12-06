@@ -240,5 +240,14 @@
 	"job_studies_title": "Où étudier ça",
 	"job_studies_soon": "La liste des écoles en Belgique arrive bientôt.",
 	"job_try": "Essayer la simulation",
-	"job_why": "Pourquoi ça te correspond"
+	"job_why": "Pourquoi ça te correspond",
+	"school_kind_he": "Haute école",
+	"school_kind_hogeschool": "Hogeschool (Flandre)",
+	"school_kind_arts": "École supérieure des arts",
+	"school_kind_alternance": "Alternance",
+	"school_kind_private": "École privée",
+	"school_kind_employer": "Formation par l’employeur",
+	"school_site": "Site de l’école",
+	"school_check": "Vérifie les conditions d’accès et les dates sur le site de l’école. Liste en cours d’enrichissement.",
+	"school_path": "Le parcours"
 }

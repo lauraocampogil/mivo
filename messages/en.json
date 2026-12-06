@@ -240,5 +240,14 @@
 	"job_studies_title": "Where to study it",
 	"job_studies_soon": "The list of schools in Belgium is coming soon.",
 	"job_try": "Try the simulation",
-	"job_why": "Why it fits you"
+	"job_why": "Why it fits you",
+	"school_kind_he": "University college",
+	"school_kind_hogeschool": "University college (Flanders)",
+	"school_kind_arts": "Art school",
+	"school_kind_alternance": "Work-based learning",
+	"school_kind_private": "Private school",
+	"school_kind_employer": "Employer training",
+	"school_site": "Website",
+	"school_check": "Check entry requirements and dates on the school’s website. The list keeps growing.",
+	"school_path": "The path"
 }

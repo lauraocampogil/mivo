@@ -295,6 +295,7 @@
 				<div class="flex flex-col gap-1">
 					<h2 class="font-semibold">{m.sim_studies()}</h2>
 					<p class="text-base leading-snug">{profession.text[locale].studies}</p>
+					<a href={href(`/metier/${profession.id}`) + '#etudes'} class="mt-1 font-bold underline underline-offset-4">{m.job_studies_title()} →</a>
 				</div>
 			{/if}
 			<div class="flex flex-col gap-3 sm:flex-row">
