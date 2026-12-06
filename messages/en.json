@@ -225,5 +225,20 @@
 	"stmt_22": "I learn better by doing than by listening.",
 	"stmt_23": "I can spend hours digging into a topic that intrigues me.",
 	"stmt_24": "I’d rather invent my own way of doing things.",
-	"res_see": "See my result"
+	"res_see": "See my result",
+	"sim_timeout": "Too late! Time’s up.",
+	"sim_takeover_title": "Someone takes over",
+	"jobs_title": "Your jobs",
+	"jobs_sub": "Ranked by your Mivo. Open one to see a typical day, the studies, and try the simulation.",
+	"jobs_no_test": "Take the test to see which jobs fit you best.",
+	"jobs_compat": "{n}% match",
+	"jobs_has_sim": "Simulation",
+	"jobs_save": "Save",
+	"jobs_saved": "Saved",
+	"job_open": "See details",
+	"job_back": "All my jobs",
+	"job_studies_title": "Where to study it",
+	"job_studies_soon": "The list of schools in Belgium is coming soon.",
+	"job_try": "Try the simulation",
+	"job_why": "Why it fits you"
 }

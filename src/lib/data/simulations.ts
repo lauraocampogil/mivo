@@ -16,6 +16,8 @@ interface BaseStep {
 	time: string;
 	title: L;
 	text: L;
+	/** seconds to answer; when it runs out the step counts as missed */
+	timer?: number;
 }
 
 export type Step =
@@ -42,16 +44,28 @@ export interface Simulation {
 	id: string;
 	professionId: string;
 	hat: Hat;
+	/** what you're responsible for: drops on every mistake, someone takes over at 0 (nobody dies) */
+	stakes: { label: L; takeover: L };
 	parts: { id: string; label: L }[];
 	steps: Step[];
 	reality: L;
 }
 
-export const simulations: Simulation[] = [
+import { moreSimulations } from './simulations-more.ts';
+
+const baseSimulations: Simulation[] = [
 	{
 		id: 'infirmier',
 		professionId: 'infirmier',
 		hat: 'enfermero',
+		stakes: {
+			label: { fr: 'État de tes patients', nl: 'Toestand van je patiënten', en: 'Your patients’ condition' },
+			takeover: {
+				fr: 'L’état de tes patients s’est aggravé. Le médecin reprend la main et stabilise tout le monde. Ça arrive aussi aux pros : on apprend, on recommence.',
+				nl: 'De toestand van je patiënten is verslechterd. De arts neemt het over en stabiliseert iedereen. Dat overkomt ook pro’s: je leert, je begint opnieuw.',
+				en: 'Your patients got worse. The doctor takes over and stabilises everyone. It happens to pros too: you learn, you go again.'
+			}
+		},
 		parts: [
 			{ id: 'care', label: { fr: 'Le contact avec les patients', nl: 'Het contact met patiënten', en: 'Being with patients' } },
 			{ id: 'urgent', label: { fr: 'Décider vite quand c’est urgent', nl: 'Snel beslissen bij spoed', en: 'Deciding fast when it’s urgent' } },
@@ -72,6 +86,7 @@ export const simulations: Simulation[] = [
 				kind: 'choice',
 				part: 'care',
 				time: '07:15',
+				timer: 25,
 				title: { fr: 'La relève', nl: 'De overdracht', en: 'The handover' },
 				text: {
 					fr: 'L’infirmière de nuit te dit : « M. Peeters, chambre 12, a mal dormi et il a chaud. » Tu fais quoi en premier ?',
@@ -112,6 +127,7 @@ export const simulations: Simulation[] = [
 				kind: 'order',
 				part: 'urgent',
 				time: '09:40',
+				timer: 20,
 				title: { fr: 'Trois sonnettes en même temps', nl: 'Drie bellen tegelijk', en: 'Three call bells at once' },
 				text: {
 					fr: 'Touche les patients dans l’ordre où tu vas les voir, du plus urgent au moins urgent.',
@@ -151,6 +167,7 @@ export const simulations: Simulation[] = [
 				kind: 'pick',
 				part: 'precision',
 				time: '11:00',
+				timer: 30,
 				title: { fr: 'Le plateau de médicaments', nl: 'Het medicatieblad', en: 'The medication tray' },
 				text: {
 					fr: 'Le médecin a prescrit à M. Peeters : paracétamol 1 g. Sélectionne tout ce que tu fais ou prends, et seulement ça.',
@@ -181,6 +198,7 @@ export const simulations: Simulation[] = [
 				kind: 'choice',
 				part: 'care',
 				time: '14:30',
+				timer: 30,
 				title: { fr: 'Avant l’opération', nl: 'Voor de operatie', en: 'Before surgery' },
 				text: {
 					fr: 'Yasmine, 17 ans, se fait opérer dans une heure. Elle te dit : « J’ai trop peur, je veux rentrer chez moi. » Tu réponds :',
@@ -229,5 +247,7 @@ export const simulations: Simulation[] = [
 		}
 	}
 ];
+
+export const simulations: Simulation[] = [...baseSimulations, ...moreSimulations];
 
 export const getSimulation = (id: string) => simulations.find((s) => s.id === id);

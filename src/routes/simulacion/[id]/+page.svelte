@@ -17,7 +17,10 @@
 	const scored = $derived(sim.steps.filter((s) => s.kind !== 'intro').length);
 
 	let index = $state(0);
-	let phase = $state<'play' | 'feedback' | 'rate' | 'end'>('play');
+	let phase = $state<'play' | 'feedback' | 'takeover' | 'rate' | 'end'>('play');
+	// what you're responsible for: drops on mistakes, someone takes over at 0
+	let vital = $state(100);
+	let left = $state(0);
 	let score = $state(0);
 	let lastGood = $state(false);
 	let feedback = $state('');
@@ -53,16 +56,37 @@
 	function resolveStep(good: boolean, text: string) {
 		lastGood = good;
 		if (good) score += 1;
+		else vital = Math.max(0, vital - 34);
 		feedback = text;
 		phase = 'feedback';
 	}
+
+	// countdown for timed steps
+	$effect(() => {
+		if (phase !== 'play' || !step?.timer) return;
+		left = step.timer;
+		const id = setInterval(() => {
+			left -= 1;
+			if (left <= 0) {
+				clearInterval(id);
+				vital = Math.max(0, vital - 6); // running out costs a little more than a wrong answer
+				const s = step;
+				const why = s.kind === 'choice' ? (s.choices.find((c) => c.good)?.feedback[locale] ?? '') : s.kind === 'order' || s.kind === 'pick' ? s.fail[locale] : '';
+				resolveStep(false, `${m.sim_timeout()} ${why}`);
+			}
+		}, 1000);
+		return () => clearInterval(id);
+	});
+	const vitalColor = $derived(vital > 60 ? '#3FBF5A' : vital > 30 ? '#FFA51C' : '#FF3D6E');
 
 	function next() {
 		picked = null;
 		order = [];
 		selection = [];
 		feedback = '';
-		if (index < sim.steps.length - 1) {
+		if (vital <= 0 && phase !== 'takeover') {
+			phase = 'takeover';
+		} else if (index < sim.steps.length - 1 && phase !== 'takeover') {
 			index += 1;
 			phase = 'play';
 		} else {
@@ -125,11 +149,20 @@
 	<div class="h-2 overflow-hidden rounded-full bg-line">
 		<div class="h-full rounded-full bg-sun transition-[width] duration-500" style="width: {progressPct}%"></div>
 	</div>
+	<div class="surface mt-2 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-2xl px-5 py-3">
+		<span class="text-sm font-bold">{sim.stakes.label[locale]}</span>
+		<div class="h-3 min-w-40 flex-1 overflow-hidden rounded-full bg-paper" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={vital} aria-label={sim.stakes.label[locale]}>
+			<div class="h-full rounded-full transition-all duration-500" style="width:{vital}%;background:{vitalColor}"></div>
+		</div>
+		{#if phase === 'play' && step?.timer}
+			<span class="timer rounded-full px-3 py-1 text-base font-bold tabular-nums {left <= 8 ? 'urgent' : ''}" aria-live="off">⏱ 0:{String(Math.max(0, left)).padStart(2, '0')}</span>
+		{/if}
+	</div>
 </div>
 
 <section class="grid flex-1 gap-8 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] md:gap-12">
 	<div class="flex items-end gap-4 md:sticky md:top-8 md:flex-col md:items-start md:self-start">
-		<div class="w-24 shrink-0 md:w-64"><Mivo {mood} hat={sim.hat} size={256} /></div>
+		<div class="w-24 shrink-0 md:w-64"><Mivo mood={phase === 'takeover' ? 'pensativo' : mood} hat={sim.hat} size={256} /></div>
 		<p class="card mb-3 flex-1 rounded-3xl rounded-bl-md px-5 py-4 text-base font-semibold leading-snug md:mb-0 md:rounded-bl-3xl md:rounded-tl-md md:text-lg" aria-live="polite">
 			{mivoLine}
 		</p>
@@ -215,6 +248,12 @@
 				</div>
 				<button type="button" onclick={next} class="btn-primary self-start rounded-full px-5 py-2.5 text-base font-bold">{m.sim_next()}</button>
 			{/if}
+		{:else if phase === 'takeover'}
+			<div class="flex flex-col gap-3">
+				<h1 class="text-2xl font-bold md:text-3xl">{m.sim_takeover_title()}</h1>
+				<p class="text-lg leading-relaxed">{sim.stakes.takeover[locale]}</p>
+			</div>
+			<button type="button" onclick={next} class="btn-primary self-start rounded-full px-5 py-2.5 text-base font-bold">{m.sim_next()}</button>
 		{:else if phase === 'rate'}
 			<div class="flex flex-col gap-2">
 				<h1 class="text-2xl font-bold md:text-3xl">{m.rate_title()}</h1>
@@ -265,3 +304,25 @@
 		{/if}
 	</div>
 </section>
+
+<style>
+	.timer {
+		background: #ffe14d;
+		color: #16131f;
+	}
+	.timer.urgent {
+		background: #ff3d6e;
+		color: #fff;
+		animation: pulse 1s ease-in-out infinite;
+	}
+	@keyframes pulse {
+		50% {
+			transform: scale(1.08);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.timer.urgent {
+			animation: none;
+		}
+	}
+</style>

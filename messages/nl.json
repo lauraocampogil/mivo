@@ -225,5 +225,20 @@
 	"stmt_22": "Ik leer beter door te doen dan door te luisteren.",
 	"stmt_23": "Ik kan uren in een onderwerp duiken dat me boeit.",
 	"stmt_24": "Ik bedenk liever mijn eigen manier.",
-	"res_see": "Bekijk mijn resultaat"
+	"res_see": "Bekijk mijn resultaat",
+	"sim_timeout": "Te laat! De tijd is om.",
+	"sim_takeover_title": "Iemand neemt het over",
+	"jobs_title": "Jouw beroepen",
+	"jobs_sub": "Gerangschikt volgens jouw Mivo. Open een fiche voor een typische dag, de studies en de simulatie.",
+	"jobs_no_test": "Doe de test om te zien welke beroepen het best bij je passen.",
+	"jobs_compat": "{n} % compatibel",
+	"jobs_has_sim": "Simulatie",
+	"jobs_save": "Bewaren",
+	"jobs_saved": "Bewaard",
+	"job_open": "Bekijk de fiche",
+	"job_back": "Al mijn beroepen",
+	"job_studies_title": "Waar studeer je dat",
+	"job_studies_soon": "De lijst met scholen in België komt binnenkort.",
+	"job_try": "De simulatie proberen",
+	"job_why": "Waarom het bij je past"
 }

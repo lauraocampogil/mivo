@@ -225,5 +225,20 @@
 	"stmt_22": "J’apprends mieux en faisant qu’en écoutant.",
 	"stmt_23": "Je peux passer des heures à creuser un sujet qui m’intrigue.",
 	"stmt_24": "Je préfère inventer ma propre façon de faire.",
-	"res_see": "Voir mon résultat"
+	"res_see": "Voir mon résultat",
+	"sim_timeout": "Trop tard ! Le temps est écoulé.",
+	"sim_takeover_title": "Quelqu’un prend le relais",
+	"jobs_title": "Tes métiers",
+	"jobs_sub": "Classés selon ton Mivo. Ouvre une fiche pour voir une journée type, les études, et tester la simulation.",
+	"jobs_no_test": "Fais le test pour voir quels métiers te correspondent le plus.",
+	"jobs_compat": "{n} % compatible",
+	"jobs_has_sim": "Simulation",
+	"jobs_save": "Garder",
+	"jobs_saved": "Gardé",
+	"job_open": "Voir la fiche",
+	"job_back": "Tous mes métiers",
+	"job_studies_title": "Où étudier ça",
+	"job_studies_soon": "La liste des écoles en Belgique arrive bientôt.",
+	"job_try": "Essayer la simulation",
+	"job_why": "Pourquoi ça te correspond"
 }
