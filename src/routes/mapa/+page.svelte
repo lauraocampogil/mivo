@@ -6,7 +6,7 @@
 	import { progress, type Rating } from '#lib/state/progress.svelte.ts';
 	import { professions, getProfession, type Locale, type Trait } from '#lib/data/professions.ts';
 	import { typeFromScores, mivoTypes } from '#lib/data/types.ts';
-	import { getSimulation } from '#lib/data/simulations.ts';
+	import { getSimulation, playPath } from '#lib/data/simulations.ts';
 	import { makeCard, shareCard } from '#lib/share.ts';
 	import { stickerSvg, tint } from '#lib/creature.ts';
 	import { reveal } from '#lib/motion.ts';
@@ -174,7 +174,7 @@
 							{@const sim = getSimulation(p.id)}
 							<li class="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-paper px-4 py-3">
 								<span class="font-semibold">{p.text[locale].name}</span>
-								{#if sim}<a href={href(`/simulacion/${sim.id}`)} class="btn-primary rounded-full px-4 py-2 text-sm font-bold">{m.try_sim()}</a>{/if}
+								{#if sim}<a href={href(playPath(p.id) ?? `/simulacion/${sim.id}`)} class="btn-primary rounded-full px-4 py-2 text-sm font-bold">{m.try_sim()}</a>{/if}
 							</li>
 						{/each}
 					</ul>

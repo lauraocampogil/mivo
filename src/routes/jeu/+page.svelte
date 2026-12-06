@@ -9,7 +9,7 @@
 	import { itemSvg } from '#lib/accessories.ts';
 	import { jobNames, dayNumber, puzzleFor } from '#lib/data/daily.ts';
 	import { getProfession, type Locale } from '#lib/data/professions.ts';
-	import { getSimulation } from '#lib/data/simulations.ts';
+	import { getSimulation, playPath } from '#lib/data/simulations.ts';
 
 	const href = (path: string) => resolve(localizeHref(path) as Path);
 	const locale = getLocale() as Locale;
@@ -172,7 +172,7 @@
 				<div class="flex flex-wrap items-center gap-3">
 					<button type="button" onclick={share} class="btn-primary rounded-full px-6 py-3 font-bold">{m.d_share()}</button>
 					{#if profession}
-						<a href={href(sim ? `/simulacion/${sim.id}` : `/metier/${profession.id}`)} class="btn-secondary rounded-full px-5 py-3 font-bold">⏱ {m.d_try()}</a>
+						<a href={href(playPath(profession.id) ?? `/metier/${profession.id}`)} class="btn-secondary rounded-full px-5 py-3 font-bold">⏱ {m.d_try()}</a>
 					{/if}
 				</div>
 				{#if copied}<p class="text-sm font-semibold" role="status">{m.d_copied()}</p>{/if}
