@@ -8,9 +8,7 @@
 	import type { Locale } from '#lib/data/professions.ts';
 	import Mivo, { type Mood } from '#lib/components/Mivo.svelte';
 	import ShareSheet from '#lib/components/ShareSheet.svelte';
-	import { stickerSvg } from '#lib/creature.ts';
-	import { progress } from '#lib/state/progress.svelte.ts';
-	import type { MivoType } from '#lib/data/types.ts';
+	import MivoReveal from '#lib/components/MivoReveal.svelte';
 	import { Shift, SCORE, type Order } from './engine.ts';
 	import { common, fill } from './text.ts';
 	import type { JobFactory } from './types.ts';
@@ -32,7 +30,6 @@
 	let mood = $state<Mood>('pensativo');
 	let flashMsg = $state<{ text: string; kind: 'boss' | 'good' | 'info'; until: number } | null>(null);
 	let choosing = $state.raw<Order | null>(null);
-	let myMivo = $state<MivoType | null>(null);
 	let snap = $state(blank());
 
 	let canvas: HTMLCanvasElement | undefined = $state();
@@ -101,7 +98,6 @@
 					choosing = null;
 					phase = 'end';
 					mood = 'contento';
-					myMivo = progress.recordPlay(job.job, shift.score, 1500);
 					return;
 				}
 			}
@@ -318,16 +314,7 @@
 						<div class="rounded-2xl bg-paper p-2"><p class="font-name! text-2xl">{n}</p><p class="text-[12px] font-semibold text-muted">{l}</p></div>
 					{/each}
 				</div>
-				{#if myMivo}
-					<div class="flex w-full items-center gap-3 rounded-2xl bg-[#EEF0FF] p-3 text-left">
-						<span class="sticker block w-20 shrink-0">{@html stickerSvg(myMivo.id, myMivo.name)}</span>
-						<span class="flex flex-col">
-							<small class="font-bold uppercase tracking-wide opacity-60">{c.your_mivo}</small>
-							<b class="text-xl">{myMivo.name}</b>
-							<span class="text-[13px] leading-snug opacity-75">{myMivo.text[locale].title}. {c.your_mivo_s}</span>
-						</span>
-					</div>
-				{/if}
+				<MivoReveal job={job.job} score={snap.score} good={snap.score >= 600 && snap.mistakes <= 2} />
 				<ShareSheet text={fill(c.share_text, { score: snap.score, job: job.intro.kicker.toLowerCase() })} url={shareUrl} />
 				<div class="grid w-full grid-cols-2 gap-2">
 					<button type="button" onclick={start} class="btn-secondary rounded-full px-4 py-3 font-bold">{c.again}</button>

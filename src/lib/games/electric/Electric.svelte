@@ -7,9 +7,7 @@
 	import type { Locale } from '#lib/data/professions.ts';
 	import Mivo, { type Mood } from '#lib/components/Mivo.svelte';
 	import ShareSheet from '#lib/components/ShareSheet.svelte';
-	import { progress } from '#lib/state/progress.svelte.ts';
-	import { stickerSvg } from '#lib/creature.ts';
-	import type { MivoType } from '#lib/data/types.ts';
+	import MivoReveal from '#lib/components/MivoReveal.svelte';
 	import { House, SCORE, PARTS, type Tool, type Part } from './engine.ts';
 	import { text, fill } from './text.ts';
 	import type { World, Pick } from './world.ts';
@@ -23,8 +21,6 @@
 	let paused = $state(false);
 	let loading = $state(false);
 	let copied = $state(false);
-	let myMivo = $state<MivoType | null>(null);
-	const MV = { fr: ['Ton Mivo', 'Il évolue avec chaque métier que tu joues.'], nl: ['Jouw Mivo', 'Hij verandert met elk beroep dat je speelt.'], en: ['Your Mivo', 'It changes with every job you play.'] }[locale];
 	const defi = typeof location !== 'undefined' ? Number(new URL(location.href).searchParams.get('defi')) || 0 : 0;
 	let tool = $state<Tool>('hand');
 	let panelOpen = $state(false);
@@ -128,7 +124,6 @@
 				if (house.over) {
 					takeSnap();
 					phase = 'end';
-					myMivo = progress.recordPlay('electricien', house.score, 1000);
 					panelOpen = false;
 					parts = null;
 					mood = 'contento';
@@ -469,12 +464,7 @@
 						<div class="rounded-2xl bg-paper p-2"><p class="font-name! text-2xl">{n}</p><p class="text-[12px] font-semibold text-muted">{l}</p></div>
 					{/each}
 				</div>
-				{#if myMivo}
-					<div class="flex w-full items-center gap-3 rounded-2xl bg-[#EEF0FF] p-3 text-left">
-						<span class="sticker block w-20 shrink-0">{@html stickerSvg(myMivo.id, myMivo.name)}</span>
-						<span class="flex flex-col"><small class="font-bold uppercase tracking-wide opacity-60">{MV[0]}</small><b class="text-xl">{myMivo.name}</b><span class="text-[13px] leading-snug opacity-75">{myMivo.text[locale].title}. {MV[1]}</span></span>
-					</div>
-				{/if}
+				<MivoReveal job="electricien" score={snap.score} good={snap.score >= 450 && snap.mistakes <= 2} />
 				<ShareSheet text={fill(t.share_text, { score: snap.score })} url={shareUrl} />
 				<div class="grid w-full grid-cols-2 gap-2">
 					<button type="button" onclick={start} class="btn-secondary rounded-full px-4 py-3 font-bold">{t.again}</button>

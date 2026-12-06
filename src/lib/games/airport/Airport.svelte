@@ -7,9 +7,7 @@
 	import type { Locale } from '#lib/data/professions.ts';
 	import Mivo, { type Mood } from '#lib/components/Mivo.svelte';
 	import ShareSheet from '#lib/components/ShareSheet.svelte';
-	import { progress } from '#lib/state/progress.svelte.ts';
-	import { stickerSvg } from '#lib/creature.ts';
-	import type { MivoType } from '#lib/data/types.ts';
+	import MivoReveal from '#lib/components/MivoReveal.svelte';
 	import { Airport, SCORE, GATES, GATE_Z, RUNWAY, type Plane, type State } from './engine.ts';
 	import { text, fill, radio } from './text.ts';
 	import type { World } from './world.ts';
@@ -21,8 +19,6 @@
 	let phase = $state<'intro' | 'play' | 'end'>('intro');
 	let paused = $state(false);
 	let copied = $state(false);
-	let myMivo = $state<MivoType | null>(null);
-	const MV = { fr: ['Ton Mivo', 'Il évolue avec chaque métier que tu joues.'], nl: ['Jouw Mivo', 'Hij verandert met elk beroep dat je speelt.'], en: ['Your Mivo', 'It changes with every job you play.'] }[locale];
 	const defi = typeof location !== 'undefined' ? Number(new URL(location.href).searchParams.get('defi')) || 0 : 0;
 	let loading = $state(false);
 	let selectedId = $state<number | null>(null);
@@ -107,7 +103,6 @@
 				}
 				if (game.over) {
 					phase = 'end';
-					myMivo = progress.recordPlay('controleur-aerien', game.score, 2000);
 					mood = 'contento';
 					snap = { ...snap, score: game.score, ev: { ...game.ev } };
 					world.sync(game, null, clock);
@@ -355,12 +350,7 @@
 						<div class="rounded-2xl bg-paper p-2"><p class="font-name! text-2xl">{n}</p><p class="text-[11px] font-semibold text-muted">{l}</p></div>
 					{/each}
 				</div>
-				{#if myMivo}
-					<div class="flex w-full items-center gap-3 rounded-2xl bg-[#EEF0FF] p-3 text-left">
-						<span class="sticker block w-20 shrink-0">{@html stickerSvg(myMivo.id, myMivo.name)}</span>
-						<span class="flex flex-col"><small class="font-bold uppercase tracking-wide opacity-60">{MV[0]}</small><b class="text-xl">{myMivo.name}</b><span class="text-[13px] leading-snug opacity-75">{myMivo.text[locale].title}. {MV[1]}</span></span>
-					</div>
-				{/if}
+				<MivoReveal job="controleur-aerien" score={snap.score} good={snap.score >= 1000} />
 				<ShareSheet text={fill(t.share_text, { score: snap.score })} url={shareUrl} />
 				<div class="grid w-full grid-cols-2 gap-2">
 					<button type="button" onclick={start} class="btn-secondary rounded-full px-4 py-3 font-bold">{t.again}</button>

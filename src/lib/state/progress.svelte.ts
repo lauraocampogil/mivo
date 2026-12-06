@@ -23,13 +23,15 @@ interface ProgressData {
 	wear: string[];
 	/** job games played: profession id -> best score and number of plays */
 	played: Record<string, { best: number; plays: number }>;
+	/** after each game: did you like it, and what exactly */
+	ratings: Record<string, { r: Rating; why: Trait[] }>;
 }
 
 const KEY = 'mivo-progress-v3';
 const browser = typeof window !== 'undefined';
 
 function load(): ProgressData {
-	const fallback: ProgressData = { test: {}, result: null, liked: [], skipped: [], sims: {}, daily: {}, wear: [], played: {} };
+	const fallback: ProgressData = { test: {}, result: null, liked: [], skipped: [], sims: {}, daily: {}, wear: [], played: {}, ratings: {} };
 	if (!browser) return fallback;
 	try {
 		const raw = localStorage.getItem(KEY);
@@ -155,22 +157,56 @@ class Progress {
 		return ITEMS.filter((i) => i.days === n);
 	}
 
-	/** a job game ended: your Mivo comes from what you played and how well */
-	recordPlay(jobId: string, score: number, max: number) {
+	/** a job game ended: remember it (the score says what you're good at, not what you like) */
+	recordPlay(jobId: string, score: number) {
 		const prev = this.data.played?.[jobId] ?? { best: 0, plays: 0 };
 		this.data.played = { ...(this.data.played ?? {}), [jobId]: { best: Math.max(prev.best, score), plays: prev.plays + 1 } };
+	}
+
+	/** what you said after a game. Your Mivo comes from this, once you've rated 3 jobs. */
+	rate(jobId: string, r: Rating, why: Trait[] = []) {
+		this.data.ratings = { ...(this.data.ratings ?? {}), [jobId]: { r, why } };
+		this.computeMivo();
+	}
+
+	static NEEDED = 3;
+
+	get ratedCount() {
+		return Object.keys(this.data.ratings ?? {}).length;
+	}
+
+	/** interests only: what you liked, why you liked it, what you came back to */
+	interests(): Record<Trait, number> {
 		const raw: Record<Trait, number> = { people: 0, hands: 0, ideas: 0, create: 0 };
-		for (const [id, r] of Object.entries(this.data.played)) {
+		for (const [id, { r, why }] of Object.entries(this.data.ratings ?? {})) {
 			const p = professions.find((x) => x.id === id);
 			if (!p) continue;
-			// a job you're good at counts more; replaying counts a bit
-			const w = 0.4 + Math.min(1, r.best / max) + Math.min(0.3, r.plays * 0.1);
+			const w = r === 'love' ? 2 : r === 'meh' ? 0.4 : -1.5;
 			for (const t of p.traits) raw[t] += w;
+			if (r !== 'no') for (const t of why) raw[t] += 1.5;
+			// playing a job again on your own is a sign too
+			const plays = this.data.played?.[id]?.plays ?? 1;
+			if (r !== 'no') for (const t of p.traits) raw[t] += Math.min(0.9, (plays - 1) * 0.3);
 		}
-		const top = Math.max(...Object.values(raw), 0.0001);
+		for (const k of Object.keys(raw) as Trait[]) raw[k] = Math.max(0, raw[k]);
+		return raw;
+	}
+
+	computeMivo() {
+		if (this.ratedCount < Progress.NEEDED) return null;
+		const raw = this.interests();
+		const top = Math.max(...Object.values(raw));
+		if (top <= 0) return null;
 		const scores = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, Math.round((v / top) * 100)])) as Record<Trait, number>;
 		this.data.result = { type: typeFromScores(scores).id, scores, at: new Date().toISOString() };
 		return this.mivoType;
+	}
+
+	/** the jobs you loved, to explain your Mivo */
+	get loved(): string[] {
+		return Object.entries(this.data.ratings ?? {})
+			.filter(([, v]) => v.r === 'love')
+			.map(([id]) => id);
 	}
 
 	get playedIds(): string[] {
