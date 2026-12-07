@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Timer, Star, Play, Pause, Hand, Zap, Wrench, PhoneCall, X, ShieldCheck, Search, Power, LayoutGrid } from '@lucide/svelte';
+	import { Timer, Star, Play, Pause, Hand, Zap, Wrench, PhoneCall, X, Power, LayoutGrid, LifeBuoy } from '@lucide/svelte';
 	import { onMount } from 'svelte';
 	import type { Path } from '$app/types';
 	import { resolve } from '$app/paths';
@@ -16,11 +16,14 @@
 	const t = text[locale];
 	const href = (path: string) => resolve(localizeHref(path) as Path);
 	const JOB_PAGE = '/metier/electricien';
+	const SCORE_HELP = 20;
 
 	let phase = $state<'intro' | 'play' | 'end'>('intro');
 	let paused = $state(false);
 	let loading = $state(false);
-	let copied = $state(false);
+	let helping = $state(false);
+	let helps = $state(0);
+	let helpTimer: ReturnType<typeof setTimeout> | undefined;
 	const defi = typeof location !== 'undefined' ? Number(new URL(location.href).searchParams.get('defi')) || 0 : 0;
 	let tool = $state<Tool>('hand');
 	let panelOpen = $state(false);
@@ -86,11 +89,12 @@
 		phase = 'play';
 		loading = !world;
 		paused = false;
-		copied = false;
 		panelOpen = false;
 		parts = null;
 		flashMsg = null;
 		readout = null;
+		helps = 0;
+		helping = false;
 		tool = 'hand';
 		mood = 'pensativo';
 		if (!world) {
@@ -110,7 +114,7 @@
 			clock = now / 1000;
 			if (!paused && house) house.step(dt);
 			if (house && world) {
-				world.sync(house, phase === 'play' ? snap.hint.focus : undefined, hover, clock);
+				world.sync(house, phase === 'play' && helping ? snap.hint.focus : undefined, hover, clock);
 				placeTags();
 				if (now - lastSnap > 120) {
 					lastSnap = now;
@@ -149,6 +153,20 @@
 			job: house.job ? { ...house.job } : null,
 			hint: house.hint()
 		};
+	}
+
+	/** stuck? the mentor shows the next step, for a few seconds, and it costs points */
+	function askHelp() {
+		if (!house || phase !== 'play' || paused) return;
+		helps++;
+		house.score = Math.max(0, house.score - SCORE_HELP);
+		const h = house.hint();
+		flashMsg = { text: fill(t[h.key], words(h.vars)), kind: 'info', until: clock + 7 };
+		mood = 'pensativo';
+		helping = true;
+		clearTimeout(helpTimer);
+		helpTimer = setTimeout(() => (helping = false), 7000);
+		takeSnap();
 	}
 
 	// ---------- acting ----------
@@ -240,11 +258,11 @@
 	];
 	/** the tool Mivo's tip asks for */
 	const wantTool = $derived<Tool | null>(
-		({ n_again: 'hand', n_look: 'hand', n_look_lamp: 'hand', n_vat: 'tester', n_fix: 'screwdriver' } as Record<string, Tool>)[snap.hint.key] ?? null
+		!helping ? null : ({ n_again: 'hand', n_look: 'hand', n_look_lamp: 'hand', n_vat: 'tester', n_fix: 'screwdriver' } as Record<string, Tool>)[snap.hint.key] ?? null
 	);
-	const focus = $derived(snap.hint.focus);
+	const focus = $derived(helping ? snap.hint.focus : undefined);
 	const focusDevice = $derived(focus && focus !== 'panel' ? focus : null);
-	const tip = $derived(flashMsg ? { text: flashMsg.text, kind: flashMsg.kind } : { text: fill(t[snap.hint.key], words(snap.hint.vars)), kind: 'info' as const });
+	const tip = $derived(flashMsg ? { text: flashMsg.text, kind: flashMsg.kind } : { text: snap.job ? t.n_idle : t.n_wait, kind: 'info' as const });
 	const deviceName = (id: string) => {
 		const d = house?.device(id);
 		return d ? `${d.kind === 'lamp' ? t.lamp : t.socket} · ${t[`rm_${d.room}`]}` : '';
@@ -258,7 +276,7 @@
 	/** the switch Mivo wants you to flip */
 	const wantSwitch = $derived.by(() => {
 		const j = snap.job;
-		if (!j || !house) return null;
+		if (!j || !house || !helping) return null;
 		const d = house.device(j.device);
 		if (snap.hint.key === 'n_tripped' || snap.hint.key === 'n_cut') return d.circuit;
 		if (snap.hint.key === 'n_tripped30') return '30';
@@ -279,22 +297,11 @@
 		[t.pt_fast, `+${SCORE.fast}`, true],
 		[t.pt_live, `−${-SCORE.live}`, false],
 		[t.pt_novat, `−${-SCORE.novat}`, false],
-		[t.pt_part, `−${-SCORE.wrongPart}`, false]
+		[t.pt_part, `−${-SCORE.wrongPart}`, false],
+		[t.pt_help, `−${SCORE_HELP}`, false]
 	];
 
 	const shareUrl = $derived(typeof location !== 'undefined' ? `${location.origin}${href('/jouer/electricien')}?defi=${snap.score}` : '');
-	async function share() {
-		const msg = `${fill(t.share_text, { score: snap.score })}\n${location.origin}${href('/jouer/electricien')}`;
-		try {
-			if (navigator.share) await navigator.share({ text: msg });
-			else {
-				await navigator.clipboard.writeText(msg);
-				copied = true;
-			}
-		} catch {
-			/* cancelled */
-		}
-	}
 </script>
 
 <svelte:window onkeydown={onKey} />
@@ -406,6 +413,11 @@
 		<div class="tip absolute bottom-28 left-4 flex max-w-[min(560px,calc(100%-2rem))] items-center gap-4 rounded-[24px] p-4 pr-6 lg:bottom-6 lg:left-6 max-sm:inset-x-2 max-sm:left-2 max-sm:max-w-none max-sm:p-3 {tip.kind === 'boss' ? 'bg-[#FFE3E8]' : tip.kind === 'good' ? 'bg-[#E3F9EA]' : 'bg-white'}">
 			<span class="w-16 shrink-0 max-sm:w-11"><Mivo {mood} size={64} float={false} /></span>
 			{#key tip.text}<p class="say max-sm:text-[15px] text-lg font-bold leading-snug md:text-xl">{tip.text}</p>{/key}
+			{#if snap.job}
+				<button type="button" onclick={askHelp} class="help ml-auto flex shrink-0 flex-col items-center rounded-2xl bg-paper px-3 py-2 text-center leading-tight hover:bg-sun">
+					<LifeBuoy size={20} strokeWidth={2.4} /><b class="text-[12px]">{t.help}</b><small class="text-[11px] font-semibold opacity-60">{t.help_s}</small>
+				</button>
+			{/if}
 		</div>
 
 		{#if paused}
@@ -421,18 +433,21 @@
 			<div class="mx-auto grid max-w-[1200px] items-center gap-10 md:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
 				<div class="flex flex-col gap-6">
 					{#if defi}<p class="self-start rounded-full bg-sun px-4 py-2 font-bold text-ink-dark">{{ fr: `Un pote te défie : ${defi} points. Tu fais mieux ?`, nl: `Een vriend daagt je uit: ${defi} punten. Doe jij beter?`, en: `A friend challenges you: ${defi} points. Can you beat it?` }[locale]}</p>{/if}
-					<p class="font-semibold opacity-85">{t.kicker}</p>
+					<p class="font-semibold opacity-85">{t.stage} · {t.kicker}</p>
 					<h1 class="text-5xl leading-[1.02] md:text-7xl">{t.title}</h1>
 					<p class="max-w-xl text-lg leading-relaxed opacity-90 md:text-xl">{t.intro}</p>
-					<ol class="grid gap-3 sm:grid-cols-2">
-						{#each [[t.step_1, t.step_1_s, LayoutGrid], [t.step_2, t.step_2_s, Search], [t.step_3, t.step_3_s, ShieldCheck], [t.step_4, t.step_4_s, Wrench]] as const as [h, s, Icon], i (h)}
-							<li class="flex flex-col gap-1 rounded-[20px] bg-white/12 p-4">
-								<Icon size={28} strokeWidth={2.2} />
-								<b class="text-lg">{i + 1}. {h}</b>
-								<span class="text-[15px] leading-snug opacity-90">{s}</span>
-							</li>
-						{/each}
-					</ol>
+					<p class="max-w-xl text-lg font-semibold leading-relaxed">{t.think}</p>
+					<div>
+						<p class="mb-2 text-sm font-bold uppercase tracking-wide opacity-75">{t.gear}</p>
+						<ul class="grid gap-3 sm:grid-cols-2">
+							{#each [[t.hand, t.g_hand, Hand], [t.tester, t.g_tester, Zap], [t.screwdriver, t.g_screw, Wrench], [t.panel, t.g_panel, LayoutGrid]] as const as [h, sub, Icon] (h)}
+								<li class="flex items-center gap-3 rounded-[20px] bg-white/12 p-4">
+									<Icon size={26} strokeWidth={2.2} class="shrink-0" />
+									<span class="flex flex-col"><b class="text-lg leading-tight">{h}</b><span class="text-[15px] leading-snug opacity-90">{sub}</span></span>
+								</li>
+							{/each}
+						</ul>
+					</div>
 					<p class="max-w-xl rounded-[18px] bg-sun p-4 font-bold text-ink-dark">{t.rule}</p>
 					<div class="flex flex-wrap items-center gap-4">
 						<button type="button" onclick={start} class="btn-primary rounded-full px-7 py-4 text-lg font-bold">{t.start} →</button>
@@ -456,11 +471,11 @@
 		<div class="absolute inset-0 grid place-items-center bg-[#16131F]/45 p-6">
 			<div class="surface result flex w-full max-w-md flex-col items-center gap-3 rounded-[28px] p-7 text-center">
 				<Mivo mood="contento" size={110} />
-				<h2 class="text-3xl">{t.end_title}</h2>
+				<h2 class="text-3xl">{t.end_stage}</h2>
 				<p class="font-name! text-6xl">{snap.score}</p>
 				<p class="rounded-full bg-sun px-4 py-1 font-bold">{rank}</p>
-				<div class="grid w-full grid-cols-2 gap-2 text-center">
-					{#each [[snap.done, t.done], [snap.mistakes, t.mistakes]] as [n, l] (l)}
+				<div class="grid w-full grid-cols-3 gap-2 text-center">
+					{#each [[snap.done, t.done], [snap.mistakes, t.mistakes], [helps, t.helps]] as [n, l] (l)}
 						<div class="rounded-2xl bg-paper p-2"><p class="font-name! text-2xl">{n}</p><p class="text-[12px] font-semibold text-muted">{l}</p></div>
 					{/each}
 				</div>
@@ -469,6 +484,14 @@
 				<div class="grid w-full grid-cols-2 gap-2">
 					<button type="button" onclick={start} class="btn-secondary rounded-full px-4 py-3 font-bold">{t.again}</button>
 					<a href={href('/jouer/ville')} class="btn-secondary flex items-center justify-center rounded-full px-4 py-3 font-bold">Mivo City</a>
+				</div>
+				<div class="w-full rounded-2xl bg-paper p-4 text-left">
+					<p class="mb-2 font-bold">{t.debrief}</p>
+					<ol class="flex flex-col gap-1.5 text-[14px] leading-snug">
+						{#each [[t.step_1, t.step_1_s], [t.step_2, t.step_2_s], [t.step_3, t.step_3_s], [t.step_4, t.step_4_s]] as [h, sub], i (h)}
+							<li><b>{i + 1}. {h}</b> · {sub}</li>
+						{/each}
+					</ol>
 				</div>
 				<div class="mt-2 rounded-2xl bg-paper p-4 text-left text-[14px] leading-relaxed">
 					<b>{t.real}</b> · {t.real_text}

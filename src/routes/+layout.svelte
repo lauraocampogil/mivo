@@ -106,7 +106,7 @@
 				<nav class="flex flex-col gap-2.5 text-[15px]" aria-label={m.footer_pros()}>
 					<b class="mb-1 text-sm uppercase tracking-wide text-muted">{m.footer_pros()}</b>
 					<a class="foot-link" href={href('/ecoles')}>{m.nav_schools()}</a>
-					<a class="foot-link" href="mailto:hello@mivo.be?subject=Partenariat%20Mivo">{m.footer_partner()}</a>
+					<a class="foot-link" href={href('/pros')}>{m.footer_partner()}</a>
 					<a class="foot-link" href="mailto:hello@mivo.be">hello@mivo.be</a>
 				</nav>
 				<div class="flex flex-col gap-2.5 text-[15px]">
